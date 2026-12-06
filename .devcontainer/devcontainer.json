@@ -16,6 +16,9 @@
     "NVIDIA_API_KEY": {
       "description": "Clé d'API Nvidia (modèle de langage utilisé en développement, Llm:Fournisseur = Nvidia)."
     },
+    "ANTHROPIC_API_KEY": {
+      "description": "Clé d'API Anthropic (seulement si Llm__Fournisseur = Claude)."
+    },
     "TRANSCRIPTION_API_KEY": {
       "description": "Clé d'API du service de transcription des vocaux (Groq, ou OpenAI)."
     },

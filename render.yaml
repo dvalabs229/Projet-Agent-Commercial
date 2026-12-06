@@ -1,0 +1,69 @@
+# 24Agent (Agent24) : Blueprint Render (syntaxe vérifiée sur https://render.com/docs/blueprint-spec).
+# UN SEUL service web, construit depuis le Dockerfile du dépôt : le conteneur contient l'application ET wuzapi
+# (voir docker/entrypoint.sh). Offre gratuite, région Francfort, déploiement automatique à chaque commit sur « main ».
+#
+# SECRETS : aucune valeur secrète n'est écrite dans ce fichier. Les variables « sync: false » sont demandées dans le tableau de
+# bord de Render à la CRÉATION du Blueprint ; ensuite Render les ignore (pour changer ou ajouter une valeur : voir DEPLOIEMENT.md).
+# Ne définir NI « PORT » (Render le fournit, 10000 par défaut ; jamais 8080, réservé à wuzapi dans le conteneur),
+# NI Wuzapi__BaseUrl, Wuzapi__WebhookUrl, ASPNETCORE_URLS, WUZAPI_GLOBAL_HMAC_KEY (posées par le script de démarrage).
+# La liste complète des variables est dans README.md.
+
+services:
+  - type: web
+    name: agent24
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: commit
+    healthCheckPath: /health
+    envVars:
+      # ---------- Valeurs non secrètes (en clair) ----------
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Llm__Fournisseur
+        value: Nvidia
+      - key: Medias__Bucket
+        value: medias
+      - key: AllowedHosts
+        value: "*"
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_NAME
+        value: postgres
+      - key: DB_SSLMODE
+        value: require
+
+      # ---------- Propres à ton projet Supabase (saisis dans le tableau de bord) ----------
+      # Pas des secrets, mais spécifiques à ton projet : on ne les écrit pas dans un fichier versionné.
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: Medias__Endpoint
+        sync: false
+      - key: Medias__Region
+        sync: false
+
+      # ---------- Secrets (saisis dans le tableau de bord, jamais écrits ici) ----------
+      - key: DB_PASSWORD
+        sync: false
+      - key: ConnectionStrings__Defaut
+        sync: false
+      - key: WUZAPI_ADMIN_TOKEN
+        sync: false
+      - key: WUZAPI_HMAC_KEY
+        sync: false
+      - key: WUZAPI_GLOBAL_ENCRYPTION_KEY
+        sync: false
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: TRANSCRIPTION_API_KEY
+        sync: false
+      - key: MEDIAS_ACCESS_KEY
+        sync: false
+      - key: MEDIAS_SECRET_KEY
+        sync: false
+      # Si Llm__Fournisseur passe à « Claude » : ajouter ANTHROPIC_API_KEY à la main dans le tableau de bord.
