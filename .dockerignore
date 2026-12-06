@@ -1,0 +1,32 @@
+# Compilation locale : l'image recompile tout (et obj ne doit pas écraser la restauration du Dockerfile)
+**/bin
+**/obj
+
+# Versionnement et éditeurs
+.git
+.gitignore
+.vs
+.vscode
+.idea
+.devcontainer
+**/*.user
+
+# Données locales : rien de cela ne doit entrer dans l'image
+App_Data
+**/*.db
+**/*.db-shm
+**/*.db-wal
+
+# wuzapi (développement local : docker-compose.yml, dbdata) et documentation
+wuzapi
+README.md
+
+# Secrets : jamais dans l'image
+.env
+.env.*
+**/.env
+**/.env.*
+**/secrets*
+**/appsettings.*.local.json
+
+# NE PAS exclure : Migrations (appliquées au démarrage), wwwroot (y compris wwwroot/lib) et appsettings.json.
