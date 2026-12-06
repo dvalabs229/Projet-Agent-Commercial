@@ -24,6 +24,9 @@ public class ServiceMessages : IServiceMessages
         CancellationToken ct = default, string? numeroTelephone = null,
         TypeContenu typeContenu = TypeContenu.Texte, string? mediaChemin = null, string? mediaMime = null, int? dureeSecondes = null)
     {
+        // PostgreSQL (timestamptz) refuse un DateTime dont Kind n'est pas Utc : on le garantit ici, une fois pour toutes.
+        dateMessage = DatesUtc.EnUtc(dateMessage);
+
         numeroTelephone = string.IsNullOrWhiteSpace(numeroTelephone) ? null : numeroTelephone.Trim();
 
         // Un nom vide équivaut à "pas de nom" : il ne doit jamais effacer un nom déjà connu.

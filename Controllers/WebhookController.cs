@@ -306,7 +306,7 @@ public class WebhookController : Controller
             DateTime? date = null;
             if (DateTime.TryParse(Chaine(Prop(info, "Timestamp")), CultureInfo.InvariantCulture,
                     DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var d))
-                date = d;
+                date = DatesUtc.EnUtc(d); // Npgsql exige Kind = Utc pour une colonne timestamptz
 
             return new MessageWuzapi(
                 TypeEvenement: Chaine(Prop(racine, "type")),

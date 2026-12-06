@@ -10,14 +10,24 @@
     "WUZAPI_ADMIN_TOKEN": {
       "description": "Jeton admin de wuzapi (choisis une longue chaîne aléatoire)."
     },
+    "WUZAPI_HMAC_KEY": {
+      "description": "Clé HMAC de wuzapi pour signer les webhooks (32 caractères minimum, chaîne aléatoire)."
+    },
+    "NVIDIA_API_KEY": {
+      "description": "Clé d'API Nvidia (modèle de langage utilisé en développement, Llm:Fournisseur = Nvidia)."
+    },
     "TRANSCRIPTION_API_KEY": {
       "description": "Clé d'API du service de transcription des vocaux (Groq, ou OpenAI)."
+    },
+    "ConnectionStrings__Defaut": {
+      "description": "Chaîne de connexion PostgreSQL de Supabase, au format Npgsql (Host=...;Port=...;Database=...;Username=...;Password=...;SSL Mode=Require)."
     }
   },
-  "forwardPorts": [5119, 8080],
+  "forwardPorts": [5119, 8080, 10000],
   "portsAttributes": {
     "5119": { "label": "Agent24" },
-    "8080": { "label": "wuzapi" }
+    "8080": { "label": "wuzapi" },
+    "10000": { "label": "Conteneur de test (Render)" }
   },
   "remoteEnv": {
     "PATH": "${containerEnv:PATH}:/home/vscode/.dotnet/tools"

@@ -27,9 +27,28 @@ builder.Services.AddControllersWithViews(o =>
     o.Filters.Add(new ResponseCacheAttribute { NoStore = true, Location = ResponseCacheLocation.None });
 });
 
-// Base de données SQLite (chaîne de connexion "Defaut" dans appsettings.json).
+// Base de données PostgreSQL (Supabase). La chaîne de connexion "Defaut" n'est jamais dans un fichier versionné :
+// elle vient du secret Codespaces / de la variable d'environnement ConnectionStrings__Defaut (ou des user-secrets en local).
+var chaineConnexion = builder.Configuration.GetConnectionString("Defaut");
+if (string.IsNullOrWhiteSpace(chaineConnexion))
+{
+    Console.Error.WriteLine(
+        "ERREUR : ConnectionStrings:Defaut manquante. Définissez la variable d'environnement ConnectionStrings__Defaut " +
+        "(secret Codespaces en développement, variable d'environnement sur Render) avec la chaîne de connexion PostgreSQL. " +
+        "L'application s'arrête.");
+    Environment.Exit(1);
+    return;
+}
+
 builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseSqlite(builder.Configuration.GetConnectionString("Defaut")));
+    o.UseNpgsql(chaineConnexion, npgsql =>
+    {
+        // Le journal des migrations est rangé avec les tables de l'application, dans le schéma « app ».
+        npgsql.MigrationsHistoryTable("__EFMigrationsHistory", "app");
+        // Coupure réseau passagère vers la base : 3 essais avant d'abandonner.
+        // Conséquence : toute transaction manuelle doit passer par CreateExecutionStrategy() (voir CompteController).
+        npgsql.EnableRetryOnFailure(3);
+    }));
 
 // Comptes (ASP.NET Core Identity, sans l'interface Razor Pages fournie : nos propres pages /Compte/...).
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(o =>

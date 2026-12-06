@@ -41,31 +41,48 @@ public class CompteController : Controller
         // Commerce + utilisateur dans une même transaction : si la création du compte échoue
         // (e-mail déjà pris, mot de passe refusé...), le commerce n'est pas créé non plus.
         // UserManager utilise le même AppDbContext, donc la même transaction.
-        await using var transaction = await _db.Database.BeginTransactionAsync();
+        //
+        // La connexion à PostgreSQL réessaie après une coupure passagère (EnableRetryOnFailure) : EF refuse alors une
+        // transaction ouverte à la main, sauf dans la stratégie d'exécution. Si une panne passagère survient, tout le bloc
+        // ci-dessous est rejoué depuis le début (la transaction précédente est annulée).
+        var strategie = _db.Database.CreateExecutionStrategy();
+        ApplicationUser? utilisateur = null;
+        IdentityResult? resultat = null;
 
-        // Chaque inscription crée son propre commerce. Son Id (Guid) est connu dès la construction : sa session wuzapi
-        // (nom "commerce-<Id au format N>" et jeton aléatoire) est générée avant l'unique enregistrement, dans la même transaction.
-        var commerce = new Commerce { Nom = vm.NomCommerce.Trim(), FicheCommerce = "" };
-        commerce.GenererSessionWuzapi();
-        _db.Commerces.Add(commerce);
-        await _db.SaveChangesAsync();
-
-        var utilisateur = new ApplicationUser { UserName = email, Email = email, CommerceId = commerce.Id };
-
-        var resultat = await _utilisateurs.CreateAsync(utilisateur, vm.MotDePasse);
-        if (!resultat.Succeeded)
+        await strategie.ExecuteAsync(async () =>
         {
-            await transaction.RollbackAsync();
-            _db.ChangeTracker.Clear(); // oublie le commerce annulé
-            foreach (var message in resultat.Errors.Select(e => e.Description).Distinct())
+            _db.ChangeTracker.Clear(); // un rejeu ne doit pas retrouver le commerce de l'essai précédent
+            await using var transaction = await _db.Database.BeginTransactionAsync();
+
+            // Chaque inscription crée son propre commerce. Son Id (Guid) est connu dès la construction : sa session wuzapi
+            // (nom "commerce-<Id au format N>" et jeton aléatoire) est générée avant l'unique enregistrement, dans la même transaction.
+            var commerce = new Commerce { Nom = vm.NomCommerce.Trim(), FicheCommerce = "" };
+            commerce.GenererSessionWuzapi();
+            _db.Commerces.Add(commerce);
+            await _db.SaveChangesAsync();
+
+            utilisateur = new ApplicationUser { UserName = email, Email = email, CommerceId = commerce.Id };
+
+            resultat = await _utilisateurs.CreateAsync(utilisateur, vm.MotDePasse);
+            if (!resultat.Succeeded)
+            {
+                await transaction.RollbackAsync();
+                _db.ChangeTracker.Clear(); // oublie le commerce annulé
+                return;
+            }
+
+            await transaction.CommitAsync();
+        });
+
+        if (resultat is not { Succeeded: true })
+        {
+            foreach (var message in (resultat?.Errors ?? Enumerable.Empty<IdentityError>()).Select(e => e.Description).Distinct())
                 ModelState.AddModelError(string.Empty, message);
             return View(vm);
         }
 
-        await transaction.CommitAsync();
-
         // Session de 14 jours (voir ConfigureApplicationCookie) : on connecte directement le nouveau compte.
-        await _connexion.SignInAsync(utilisateur, isPersistent: true);
+        await _connexion.SignInAsync(utilisateur!, isPersistent: true);
         return RedirectToAction("Index", "Home");
     }
 

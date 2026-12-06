@@ -1,7 +1,7 @@
 # 24Agent (code : Agent24)
 
 Agent commercial conversationnel sur WhatsApp pour commerçants.
-ASP.NET Core MVC (.NET 10) + EF Core/SQLite + Identity + wuzapi + Claude Haiku 5.5 + SignalR.
+ASP.NET Core MVC (.NET 10) + EF Core/PostgreSQL (Supabase) + Identity + wuzapi + Claude Haiku 5.5 + SignalR.
 
 ## Démarrer dans un Codespace
 
@@ -9,8 +9,11 @@ ASP.NET Core MVC (.NET 10) + EF Core/SQLite + Identity + wuzapi + Claude Haiku 5
    `ANTHROPIC_API_KEY` et `TRANSCRIPTION_API_KEY` (clé du fournisseur de transcription des vocaux, Groq par défaut)
    avant de créer le Codespace, ou saisis-les quand ils sont demandés. En développement avec le fournisseur Nvidia
    (`Llm:Fournisseur`), ajoute aussi `NVIDIA_API_KEY`.
+   Ajoute aussi `ConnectionStrings__Defaut` : la chaîne de connexion PostgreSQL de Supabase (format Npgsql,
+   `Host=...;Port=...;Database=...;Username=...;Password=...;SSL Mode=Require`). Sans elle, l'application refuse de démarrer.
+   Un secret créé ou modifié n'est pris en compte qu'à la création du Codespace ou après son arrêt puis son redémarrage.
 2. Lance wuzapi : `docker compose -f wuzapi/docker-compose.yml up -d`
-3. Lance l'application : `dotnet run` (les migrations s'appliquent au démarrage).
+3. Lance l'application : `dotnet run` (les migrations s'appliquent au démarrage, dans le schéma PostgreSQL `app`).
 4. Ouvre le port 5119 : `/` (vitrine) et `/health` (doit afficher `{"statut":"ok"}`).
 5. wuzapi tourne sur le port 8080.
 
@@ -40,7 +43,7 @@ ou laisse l'agent continuer depuis le fil de discussion.
 - **Images et stickers** : transmis au LLM (4 au maximum par appel) ; dans l'historique, seule la mention est gardée.
 - **Rythme humain** (`Humain`) : messages marqués lus, « en train d'écrire », réponse en une à trois bulles.
 - **Langue** : l'agent répond dans la langue du client ; le message d'attente est bilingue (`Escalade:MessageAttente`).
-- **Fichiers reçus** : stockés dans `App_Data/medias` (hors Git). Ce dossier est à sauvegarder avec la base `agent24.db` :
+- **Fichiers reçus** : stockés dans `App_Data/medias` (hors Git). Ce dossier est à sauvegarder avec la base PostgreSQL :
   sans lui, les vocaux et images déjà reçus ne s'affichent plus.
 
 ## Configuration (appsettings.json)

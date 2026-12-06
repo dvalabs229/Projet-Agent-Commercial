@@ -23,9 +23,10 @@ public class ConvertisseurHeure
         }
     }
 
-    // EF relit les dates SQLite avec Kind = Unspecified : on précise qu'elles sont en UTC avant de convertir.
+    // Npgsql relit les colonnes timestamptz avec Kind = Utc ; EnUtc ne fait que garantir ce Kind avant de convertir
+    // (ConvertTimeFromUtc refuse un DateTime de Kind Local).
     public DateTime Locale(DateTime utc) =>
-        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), _fuseau);
+        TimeZoneInfo.ConvertTimeFromUtc(DatesUtc.EnUtc(utc), _fuseau);
 
     // Minuit d'aujourd'hui dans le fuseau du commerçant, exprimé en UTC : sert à filtrer les dates de la base.
     public DateTime DebutJourUtc()
@@ -35,6 +36,7 @@ public class ConvertisseurHeure
         // Cas rare : minuit n'existe pas ce jour-là (changement d'heure à minuit) : on prend 01:00.
         if (_fuseau.IsInvalidTime(minuit)) minuit = minuit.AddHours(1);
 
-        return TimeZoneInfo.ConvertTimeToUtc(minuit, _fuseau);
+        // Valeur comparée à des colonnes timestamptz : Kind = Utc obligatoire.
+        return DatesUtc.EnUtc(TimeZoneInfo.ConvertTimeToUtc(minuit, _fuseau));
     }
 }
