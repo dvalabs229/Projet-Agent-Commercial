@@ -17,11 +17,11 @@ public class ConversationsController : Controller
     private readonly ConvertisseurHeure _heure;
     private readonly NotificateurConversations _notificateur;
     private readonly ILogger<ConversationsController> _log;
-    private readonly StockageMedias _stockage;
+    private readonly IStockageMedias _stockage;
 
     public ConversationsController(
         AppDbContext db, IMessagerie messagerie, ICommerceCourant commerceCourant, ConvertisseurHeure heure,
-        NotificateurConversations notificateur, ILogger<ConversationsController> log, StockageMedias stockage)
+        NotificateurConversations notificateur, ILogger<ConversationsController> log, IStockageMedias stockage)
     {
         _stockage = stockage;
         _notificateur = notificateur;
@@ -79,7 +79,7 @@ public class ConversationsController : Controller
             .FirstOrDefaultAsync(ct);
         if (media is null) return NotFound();
 
-        var flux = _stockage.Ouvrir(commerceId, media.MediaChemin);
+        var flux = await _stockage.OuvrirAsync(commerceId, media.MediaChemin, ct);
         if (flux is null) return NotFound();
 
         var mime = media.MediaMime is not null && MimesConnus.Contains(media.MediaMime)
@@ -288,7 +288,7 @@ public class ConversationsController : Controller
                 Texte = m.Texte,
                 TypeContenu = m.TypeContenu,
                 DureeSecondes = m.DureeSecondes,
-                AMedia = m.MediaChemin is not null && _stockage.Existe(m.MediaChemin),
+                AMedia = m.MediaChemin is not null, // pas d'appel au bucket ici : si l'objet manque, la route Media répond 404 (l'interface le gère)
                 Traite = m.Traite,
                 DateMessage = m.DateMessage,
                 Sortant = m.Sens == SensMessage.Sortant,

@@ -21,12 +21,12 @@ public class WebhookController : Controller
     private readonly FileMessages _file;
     private readonly AppDbContext _db;
     private readonly NotificateurConversations _notificateur;
-    private readonly StockageMedias _stockage;
+    private readonly IStockageMedias _stockage;
     private readonly IMessagerie _messagerie;
 
     public WebhookController(
         ILogger<WebhookController> log, IOptions<WuzapiOptions> opt, IServiceMessages messages, FileMessages file, AppDbContext db,
-        NotificateurConversations notificateur, StockageMedias stockage, IMessagerie messagerie)
+        NotificateurConversations notificateur, IStockageMedias stockage, IMessagerie messagerie)
     {
         _messagerie = messagerie;
         _notificateur = notificateur;
@@ -161,14 +161,14 @@ public class WebhookController : Controller
         }
         catch
         {
-            _stockage.Supprimer(contenu.Chemin); // message non enregistré : le fichier resterait orphelin
+            await _stockage.SupprimerAsync(contenu.Chemin); // message non enregistré : le fichier resterait orphelin
             throw;
         }
 
         if (enregistre is null)
         {
             _log.LogInformation("Message {Id} déjà enregistré : doublon ignoré", msg.IdMessage);
-            _stockage.Supprimer(contenu.Chemin); // le fichier du doublon ne sert à rien
+            await _stockage.SupprimerAsync(contenu.Chemin); // le fichier du doublon ne sert à rien
         }
         else
         {
@@ -447,11 +447,11 @@ public class WebhookController : Controller
             var chemin = await _stockage.EnregistrerAsync(commerceId, octets, mime);
             return new ContenuPret(type, msg.Texte ?? "", chemin, mime, msg.DureeSecondes);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (IOException ex)
         {
             // Le message reste enregistré : on répond 200 plutôt que de le perdre.
-            // Pas l'exception elle-même : son message contient le chemin complet du fichier.
-            _log.LogError("Média {Type} ({Id}) non enregistré : écriture impossible dans le dossier des médias ({Erreur})", type, msg.IdMessage, ex.GetType().Name);
+            // Le message de l'IOException (levée par IStockageMedias) ne contient ni clé d'accès ni adresse : on peut le journaliser.
+            _log.LogError("Média {Type} ({Id}) non enregistré : écriture impossible dans le stockage des médias ({Erreur})", type, msg.IdMessage, ex.Message);
             return new ContenuPret(TypeContenu.NonSupporte, TexteFichierIllisible);
         }
     }

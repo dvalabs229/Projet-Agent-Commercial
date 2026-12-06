@@ -25,6 +25,15 @@
     "MEDIAS_SECRET_KEY": {
       "description": "Clé secrète S3 du stockage des médias (Supabase Storage : réglages S3 du projet)."
     },
+    "Medias__Endpoint": {
+      "description": "Adresse de l'API S3 du stockage des médias, par exemple https://<référence-du-projet>.storage.supabase.co/storage/v1/s3"
+    },
+    "Medias__Region": {
+      "description": "Région de signature S3 indiquée par Supabase (réglages S3 du projet)."
+    },
+    "Medias__Bucket": {
+      "description": "Nom du bucket privé des médias (« medias » par défaut si cette variable est absente)."
+    },
     "ConnectionStrings__Defaut": {
       "description": "Chaîne de connexion PostgreSQL de Supabase, au format Npgsql (Host=...;Port=...;Database=...;Username=...;Password=...;SSL Mode=Require)."
     }

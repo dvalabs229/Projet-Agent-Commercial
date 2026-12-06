@@ -1,5 +1,32 @@
 // Conversations en temps réel : le serveur envoie l'id de la conversation modifiée, on recharge le HTML
 // de la liste (et du fil si c'est la conversation ouverte). La zone de saisie n'est jamais touchée.
+// Média introuvable dans le stockage (la route Media répond 404) : la liste des messages ne contacte pas le bucket,
+// c'est donc ici que l'on remplace le lecteur audio ou l'image cassés par « Fichier indisponible ».
+// L'événement « error » ne remonte pas : on l'écoute en phase de capture, ce qui couvre aussi le fil rechargé par le temps réel.
+document.addEventListener("error", function (e) {
+  var el = e.target;
+  if (!el || !el.classList || !el.closest || !el.closest("[data-fil-messages], .conv-msg")) return;
+
+  var cible = null;
+  if (el.classList.contains("conv-audio")) cible = el.closest(".conv-media-ligne");
+  else if (el.classList.contains("conv-image")) cible = el.closest("a") || el;
+  else if (el.classList.contains("conv-sticker")) cible = el;
+  if (!cible || !cible.parentNode) return;
+
+  var indispo = document.createElement("span");
+  indispo.className = "conv-indispo";
+  indispo.textContent = "Fichier indisponible";
+
+  if (el.classList.contains("conv-sticker")) {
+    var bulle = document.createElement("div");
+    bulle.className = "conv-bulle conv-bulle-media";
+    bulle.appendChild(indispo);
+    cible.replaceWith(bulle);
+  } else {
+    cible.replaceWith(indispo);
+  }
+}, true);
+
 (function () {
   var page = document.querySelector(".conv-page");
   var liste = document.querySelector("[data-liste]");

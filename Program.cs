@@ -109,9 +109,6 @@ builder.Services.Configure<MediasOptions>(o =>
 });
 builder.Services.AddSingleton<IStockageMedias, StockageMediasS3>();
 
-// Ancien stockage sur disque : encore utilisé par les contrôleurs et TraitementLot, retiré à l'étape 4B.
-builder.Services.AddSingleton<StockageMedias>();
-
 // Temps réel (SignalR fait partie d'ASP.NET Core) : le serveur prévient les navigateurs d'un commerce.
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<NotificateurConversations>();

@@ -37,7 +37,7 @@ public class TraitementLot
 
     private readonly IServiceScopeFactory _scopes;
     private readonly FileMessages _file;
-    private readonly StockageMedias _medias;
+    private readonly IStockageMedias _medias;
     private readonly TranscriptionOptions _transcription;
     private readonly LlmOptions _llmOptions;
     private readonly IConfiguration _config;
@@ -46,7 +46,7 @@ public class TraitementLot
     private readonly SemaphoreSlim _appelsLlm; // limite les appels simultanés au LLM
 
     public TraitementLot(
-        IServiceScopeFactory scopes, FileMessages file, StockageMedias medias, IOptions<LlmOptions> llmOptions,
+        IServiceScopeFactory scopes, FileMessages file, IStockageMedias medias, IOptions<LlmOptions> llmOptions,
         IOptions<TranscriptionOptions> transcription, IConfiguration config,
         NotificateurConversations notificateur, ILogger<TraitementLot> log)
     {
@@ -273,7 +273,7 @@ public class TraitementLot
         string donnees;
         try
         {
-            using var flux = _medias.Ouvrir(commerceId, m.MediaChemin);
+            using var flux = await _medias.OuvrirAsync(commerceId, m.MediaChemin, ct);
             if (flux is null)
             {
                 _log.LogWarning("Image {Id} : fichier introuvable, citée comme illisible", m.Id);
@@ -316,7 +316,7 @@ public class TraitementLot
     private async Task<string?> TranscrireVocalAsync(ITranscripteur transcripteur, Message vocal, Guid commerceId, CancellationToken ct)
     {
         byte[] audio;
-        using (var flux = _medias.Ouvrir(commerceId, vocal.MediaChemin))
+        using (var flux = await _medias.OuvrirAsync(commerceId, vocal.MediaChemin, ct))
         {
             if (flux is null)
             {
