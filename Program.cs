@@ -99,7 +99,17 @@ builder.Services.AddSingleton<FileMessages>();
 builder.Services.AddSingleton<TraitementLot>();
 builder.Services.AddSingleton<PlanificateurRafales>();
 
-// Fichiers reçus des clients (vocaux, images, stickers) : section "Medias" de appsettings.json.
+// Fichiers reçus des clients (vocaux, images, stickers) : bucket privé compatible S3 (Supabase Storage), section "Medias"
+// de appsettings.json. Les clés d'accès viennent des secrets Codespaces MEDIAS_ACCESS_KEY et MEDIAS_SECRET_KEY.
+builder.Services.Configure<MediasOptions>(o =>
+{
+    builder.Configuration.GetSection("Medias").Bind(o);
+    o.AccessKey = builder.Configuration["MEDIAS_ACCESS_KEY"] ?? "";
+    o.SecretKey = builder.Configuration["MEDIAS_SECRET_KEY"] ?? "";
+});
+builder.Services.AddSingleton<IStockageMedias, StockageMediasS3>();
+
+// Ancien stockage sur disque : encore utilisé par les contrôleurs et TraitementLot, retiré à l'étape 4B.
 builder.Services.AddSingleton<StockageMedias>();
 
 // Temps réel (SignalR fait partie d'ASP.NET Core) : le serveur prévient les navigateurs d'un commerce.
@@ -159,6 +169,17 @@ builder.Services.AddHttpClient<IMessagerie, WuzapiMessagerie>((sp, client) =>
 });
 
 var app = builder.Build();
+
+// Instancie le stockage des médias dès le démarrage : sa configuration est contrôlée et, si elle est incomplète, l'erreur est
+// journalisée maintenant (sans aucun appel réseau). Un stockage mal configuré n'empêche jamais le site de démarrer.
+try
+{
+    _ = app.Services.GetRequiredService<IStockageMedias>();
+}
+catch (Exception ex)
+{
+    app.Logger.LogError(ex, "Stockage des médias indisponible : le site démarre sans les médias.");
+}
 
 // Au démarrage : applique les migrations.
 using (var scope = app.Services.CreateScope())

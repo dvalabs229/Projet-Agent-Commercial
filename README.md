@@ -54,7 +54,9 @@ ou laisse l'agent continuer depuis le fil de discussion.
 - `Contact:Email` : adresse d'aide affichée dans l'espace connecté.
 - `Rafales` : `FenetreSecondes` (silence attendu avant de traiter), `AttenteMaximaleSecondes` (attente maximale depuis le premier message du lot), `AppelsLlmSimultanes`.
 - `Transcription` : `BaseUrl`, `Modele`, `DureeMaxSecondes` (vocal plus long : non écouté), `DelaiSecondes`.
-- `Medias` : `Dossier` (App_Data/medias), `TailleMaxOctets` (fichier plus gros : non enregistré).
+- `Medias` : bucket privé compatible S3 (Supabase Storage) : `Endpoint`, `Region`, `Bucket`, `TailleMaxOctets` (fichier plus gros : non enregistré).
+  Les identifiants viennent des secrets `MEDIAS_ACCESS_KEY` et `MEDIAS_SECRET_KEY`. Étape 4A : le service est prêt, mais l'application
+  écrit encore sur le disque jusqu'à l'étape 4B.
 - `Humain` : `DelaiMinimumSecondes`, `MillisecondesParCaractere`, `DelaiMaximumSecondes` (temps de frappe par bulle), `NombreMaxBulles`.
 - `Llm` : `Fournisseur`, `Modele`, `MaxTokens`, `NombreMessagesHistorique`, `NvidiaModele`.
 

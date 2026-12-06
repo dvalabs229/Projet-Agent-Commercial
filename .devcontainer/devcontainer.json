@@ -19,6 +19,12 @@
     "TRANSCRIPTION_API_KEY": {
       "description": "Clé d'API du service de transcription des vocaux (Groq, ou OpenAI)."
     },
+    "MEDIAS_ACCESS_KEY": {
+      "description": "Identifiant d'accès S3 du stockage des médias (Supabase Storage : réglages S3 du projet)."
+    },
+    "MEDIAS_SECRET_KEY": {
+      "description": "Clé secrète S3 du stockage des médias (Supabase Storage : réglages S3 du projet)."
+    },
     "ConnectionStrings__Defaut": {
       "description": "Chaîne de connexion PostgreSQL de Supabase, au format Npgsql (Host=...;Port=...;Database=...;Username=...;Password=...;SSL Mode=Require)."
     }
