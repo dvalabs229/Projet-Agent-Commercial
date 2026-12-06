@@ -38,6 +38,13 @@ RUN echo "wuzapi ${WUZAPI_VERSION} (${WUZAPI_COMMIT})" \
     && git checkout -q FETCH_HEAD \
     && test "$(git rev-parse HEAD)" = "${WUZAPI_COMMIT}"
 
+# Correctif Supabase. wuzapi vérifie l'existence de ses tables dans information_schema SANS filtrer le schéma (migrations.go).
+# Sur Supabase il trouve storage.migrations et auth.users (tables de Supabase), croit que les siennes existent déjà, ne les crée
+# pas, puis s'arrête avec « relation "migrations" does not exist ». On limite donc chaque vérification au schéma courant.
+# Le commit étant épinglé, le nombre de remplacements est connu (19) : le build échoue s'il diffère (sources modifiées).
+RUN sed -i "s/WHERE table_name = /WHERE table_schema = current_schema() AND table_name = /g" migrations.go \
+    && test "$(grep -c 'table_schema = current_schema()' migrations.go)" = "19"
+
 # Modules Go dans leur propre couche (go.sum fixe les empreintes : un module altéré fait échouer le build).
 RUN go mod download
 
