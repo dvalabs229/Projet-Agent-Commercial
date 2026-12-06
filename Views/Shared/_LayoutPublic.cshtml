@@ -1,0 +1,88 @@
+@{
+    var page = ViewData["Page"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <partial name="_Head" />
+</head>
+<body class="vitrine d-flex flex-column min-vh-100">
+    <header class="vitrine-entete">
+        <nav class="navbar navbar-expand-md">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Vitrine" asp-action="Accueil"><partial name="_Logo" /></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPublic"
+                        aria-controls="menuPublic" aria-expanded="false" aria-label="Afficher ou masquer le menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="menuPublic">
+                    <ul class="navbar-nav mx-md-auto gap-md-3">
+                        <li class="nav-item">
+                            <a class="nav-link @(page == "accueil" ? "actif" : "")" aria-current="@(page == "accueil" ? "page" : null)" asp-controller="Vitrine" asp-action="Accueil">Accueil</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Vitrine" asp-action="Accueil" asp-fragment="comment-ca-marche">Comment ça marche</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(page == "tarifs" ? "actif" : "")" aria-current="@(page == "tarifs" ? "page" : null)" asp-controller="Vitrine" asp-action="EnConstruction">Tarifs</a>
+                        </li>
+                    </ul>
+                    <div class="d-flex gap-2 mt-3 mt-md-0">
+                        <a class="btn-contour btn-petit" asp-controller="Compte" asp-action="Connexion">Connexion</a>
+                        <a class="btn-vert btn-petit" asp-controller="Compte" asp-action="Inscription">Inscription</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="flex-grow-1 d-flex flex-column">
+        @RenderBody()
+    </main>
+
+    <footer class="vitrine-pied sur-fonce">
+        <div class="container">
+            <div class="pied-grille">
+                <div>
+                    <partial name="_Logo" />
+                    <p class="pied-phrase">Votre assistant WhatsApp qui répond à vos clients à toute heure, jour et nuit.</p>
+                    <p class="pied-contact">E-mail : @Configuration["Contact:Email"]</p>
+                    @if (!string.IsNullOrWhiteSpace(Configuration["Contact:Whatsapp"]))
+                    {
+                        <p class="pied-contact">WhatsApp : @Configuration["Contact:Whatsapp"]</p>
+                    }
+                </div>
+                <div>
+                    <h2 class="pied-titre">NAVIGATION</h2>
+                    <ul class="pied-liens">
+                        <li><a asp-controller="Vitrine" asp-action="Accueil">Accueil</a></li>
+                        <li><a asp-controller="Vitrine" asp-action="Accueil" asp-fragment="comment-ca-marche">Comment ça marche</a></li>
+                        <li><a asp-controller="Vitrine" asp-action="EnConstruction">Tarifs</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="pied-titre">COMPTE</h2>
+                    <ul class="pied-liens">
+                        <li><a asp-controller="Compte" asp-action="Connexion">Connexion</a></li>
+                        <li><a asp-controller="Compte" asp-action="Inscription">Inscription</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="pied-titre">INFORMATIONS</h2>
+                    <ul class="pied-liens">
+                        <li><a asp-controller="Vitrine" asp-action="MentionsLegales">Mentions légales</a></li>
+                        <li><a asp-controller="Vitrine" asp-action="Confidentialite">Confidentialité</a></li>
+                        <li><a asp-controller="Vitrine" asp-action="Conditions">Conditions d’utilisation</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pied-bas">© 2026 24Agent. Tous droits réservés.</div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

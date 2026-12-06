@@ -1,0 +1,15 @@
+@model TableauDeBordViewModel
+@{
+    ViewData["Title"] = "Accueil";
+}
+
+@* Contenu rechargé en temps réel par accueil-live.js (HTML rendu par Razor : _ContenuAccueil). *@
+<div id="accueilContenu">
+    <partial name="_ContenuAccueil" model="Model" />
+</div>
+
+@section Scripts {
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script src="~/js/temps-reel.js" asp-append-version="true"></script>
+    <script src="~/js/accueil-live.js" asp-append-version="true"></script>
+}

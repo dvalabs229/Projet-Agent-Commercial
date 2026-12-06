@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.db
+*.db-shm
+*.db-wal
+App_Data/
+.env
+.env.*
+appsettings.*.local.json
+secrets.json
+wuzapi/dbdata/
+wuzapi/files/

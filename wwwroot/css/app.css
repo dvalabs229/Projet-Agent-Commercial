@@ -1,0 +1,481 @@
+/* ==========================================================================
+   24Agent : espace connecté. Tout est écrit sous .app (classe du body).
+   Couleurs et police : variables de vitrine.css (:root) et site.css.
+   ========================================================================== */
+.app {
+  --barre-largeur: 220px;
+  --trait: #D9E0DB;
+  --barre-fond: var(--noir); /* fond de la barre latérale */
+
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--texte);
+  background: var(--gris-fond); /* fond du contenu ; les cartes restent blanches */
+}
+.app.app-compact { --barre-largeur: 80px; }
+
+/* ----- Barre supérieure (mobile) ----- */
+.app .app-haut {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid var(--trait);
+}
+.app .app-burger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texte);
+  line-height: 0;
+}
+
+/* ----- Barre latérale (tiroir sur mobile) ----- */
+.app .app-tiroir { --bs-offcanvas-width: 260px; --bs-offcanvas-bg: var(--barre-fond); --bs-offcanvas-color: #fff; }
+.app .app-tiroir .app-barre-corps {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: 1rem 1.25rem 1.5rem;
+}
+.app .app-logo { display: none; text-decoration: none; }
+
+.app .app-nav {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.app .app-lien {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: 8px;
+  color: #C9D1CC;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.app .app-lien svg { flex-shrink: 0; }
+.app .app-lien:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.app .app-lien.actif { background: rgba(31, 122, 80, 0.3); color: #7BD3A8; }
+
+/* ----- Bas de la barre : commerce, e-mail, déconnexion ----- */
+.app .app-bas { margin-top: auto; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.app .app-commerce { color: #fff; font-weight: 700; font-size: 0.95rem; overflow-wrap: anywhere; }
+.app .app-email { color: #8C9892; font-size: 0.85rem; overflow-wrap: anywhere; margin-bottom: 0.5rem; }
+.app .app-deconnexion {
+  padding: 0.6rem 0;
+  border: 0;
+  background: none;
+  color: #7BD3A8;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.app .app-deconnexion:hover { color: #fff; text-decoration: underline; }
+
+/* Rond avec les initiales (mode compact) */
+.app .app-initiales {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.app .app-initiales:hover { background: rgba(255, 255, 255, 0.24); }
+.app .app-menu-compte { min-width: 14rem; padding: 1rem; background: var(--barre-fond); border-color: rgba(255, 255, 255, 0.15); }
+
+/* ----- Contenu : centré, 1280px maximum ----- */
+.app .app-contenu { min-height: 100vh; }
+.app .app-contenu-interne { max-width: 1280px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+/* ----- À partir de md : barre fixe à gauche ----- */
+@media (min-width: 768px) {
+  .app .app-barre {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1030;
+    width: var(--barre-largeur);
+    display: flex;
+    flex-direction: column;
+    background: var(--barre-fond);
+  }
+  .app .app-tiroir { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .app .app-logo { display: inline-block; }
+
+  .app .app-contenu { margin-left: var(--barre-largeur); }
+  .app .app-contenu-interne { padding: 3rem 2.5rem 4rem; }
+
+  /* Barre étroite : symbole du logo et icônes seules */
+  .app.app-compact .app-tiroir .app-barre-corps { align-items: center; padding: 1.25rem 0.5rem; }
+  .app.app-compact .logo-texte,
+  .app.app-compact .app-lien-texte { display: none; }
+  .app.app-compact .app-lien { justify-content: center; padding: 0.7rem; }
+  .app.app-compact .app-bas { border-top: 0; padding-top: 0; }
+}
+
+/* ==========================================================================
+   Éléments communs des pages connectées
+   ========================================================================== */
+.app .btn { font-weight: 500; border-radius: 8px; }
+.app .btn-outline-success { --bs-btn-bg: #fff; }
+
+/* En-tête de page : titre, phrase d'aide et statut à droite */
+.app .app-entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem 1.5rem; }
+.app .app-titre { margin: 0; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; color: var(--texte); }
+.app .app-sous-titre { margin: 0.5rem 0 0; color: var(--texte-doux); }
+.app .app-section { margin-top: 3rem; }
+.app .app-titre-section { margin: 0 0 1rem; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; color: var(--texte); }
+
+/* Pastille de statut : un point et un texte */
+.app .app-statut { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--texte-doux); font-weight: 500; white-space: nowrap; }
+.app .app-statut-point { width: 10px; height: 10px; border-radius: 50%; background: #8C9892; }
+.app .app-statut-actif .app-statut-point { background: var(--vert); }
+.app .app-statut-attention .app-statut-point { background: #D99A1B; }
+
+/* Bandeau d'avertissement sobre */
+.app .app-bandeau { margin-top: 2rem; padding: 1rem 1.25rem; border: 1px solid #E0B04A; border-radius: 8px; background: #FFF6E0; }
+.app .app-bandeau a { font-weight: 500; white-space: nowrap; }
+
+/* ----- Accueil ----- */
+.app .accueil-etapes { border-bottom: 1px solid var(--trait); }
+.app .accueil-etape { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 1.5rem 0; border-top: 1px solid var(--trait); }
+.app .accueil-rond {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1.5px solid var(--vert);
+  border-radius: 50%;
+  color: var(--vert);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.app .accueil-rond.fait { background: var(--vert); color: #fff; }
+.app .accueil-etape-texte { flex: 1 1 16rem; min-width: 0; }
+.app .accueil-etape-titre { font-size: 1.05rem; font-weight: 600; }
+.app .accueil-etape-desc { color: var(--texte-doux); }
+.app .accueil-etape-note { margin-top: 0.25rem; color: var(--texte-doux); font-size: 0.85rem; }
+.app .accueil-etape-action { flex-shrink: 0; }
+
+.app .accueil-chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.app .accueil-chiffre { padding-top: 1.25rem; border-top: 1px solid var(--trait); }
+.app .accueil-chiffre-valeur { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.app .accueil-chiffre-libelle { color: var(--texte-doux); }
+.app .accueil-aide { margin: 1.5rem 0 0; color: var(--texte-doux); font-size: 0.9rem; }
+.app .accueil-aide a { color: var(--vert); }
+.app .accueil-aide-bas { margin: 4rem 0 0; text-align: center; color: var(--texte-doux); font-size: 0.9rem; }
+.app .accueil-aide-bas a { color: var(--vert); }
+
+@media (max-width: 575.98px) {
+  .app .accueil-chiffres { grid-template-columns: 1fr; gap: 0; }
+  .app .accueil-chiffre { padding-bottom: 1rem; }
+}
+
+/* ----- Accueil : activité (graphique et activité récente) ----- */
+.app .app-panneau { background: #fff; border: 1px solid var(--trait); border-radius: 12px; padding: 1.5rem; }
+.app .app-titre-panneau { margin: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; }
+.app .activite-grille { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-top: 3rem; }
+.app .activite-entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1.5rem; }
+.app .activite-vide { margin: 2rem 0; color: var(--texte-doux); }
+.app .activite-voir { font-size: 0.9rem; font-weight: 600; }
+
+/* Graphique : une colonne par heure, agent en noir, commerçant en vert */
+.app .graph-legende { display: flex; gap: 1rem; color: var(--texte-doux); font-size: 0.85rem; }
+.app .graph-legende span, .app .graph-info-detail span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.app .graph-point { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.app .graph-agent { background: var(--noir); }
+.app .graph-resp { background: var(--vert); }
+
+.app .graph-barres { display: grid; grid-template-columns: repeat(24, 1fr); gap: 4px; height: 11rem; margin-bottom: 0.75rem; }
+.app .graph-col { position: relative; display: flex; align-items: flex-end; outline: none; }
+.app .graph-barre { position: relative; display: flex; flex-direction: column; width: 100%; transform-origin: bottom; animation: app-croissance 0.5s ease-out backwards; animation-delay: calc(var(--i) * 15ms); }
+.app .graph-barre > .graph-resp:first-child,
+.app .graph-barre > .graph-agent:first-child { border-radius: 3px 3px 0 0; }
+.app .graph-barre.vide { height: 3px; background: var(--trait); border-radius: 2px; }
+.app .graph-col:hover .graph-barre, .app .graph-col:focus .graph-barre { opacity: 0.8; }
+.app .graph-col.actuelle::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 3px; border-radius: 2px; background: #D99A1B; }
+
+/* Info-bulle au survol ou au focus */
+.app .graph-info {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: var(--noir);
+  color: #fff;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+.app .graph-col.gauche .graph-info { left: 0; transform: none; }
+.app .graph-col.droite .graph-info { left: auto; right: 0; transform: none; }
+.app .graph-col:hover .graph-info, .app .graph-col:focus .graph-info { opacity: 1; visibility: visible; }
+.app .graph-info-detail { display: flex; gap: 0.9rem; margin-top: 0.15rem; color: #C9D1CC; }
+
+.app .graph-axe { display: grid; grid-template-columns: repeat(24, 1fr); gap: 4px; color: var(--texte-doux); font-size: 0.8rem; }
+.app .graph-axe span { position: relative; height: 1.1rem; }
+.app .graph-axe em { position: absolute; left: 50%; transform: translateX(-50%); font-style: normal; white-space: nowrap; }
+.app .graph-axe span:first-child em { left: 0; transform: none; }
+.app .graph-axe span:last-child em { left: auto; right: 0; transform: none; color: var(--texte); font-weight: 600; }
+
+/* Activité récente */
+.app .recent-liste { list-style: none; margin: 0; padding: 0; }
+.app .recent-ligne { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem 0; border-top: 1px solid var(--trait); color: var(--texte); text-decoration: none; }
+.app .recent-liste li:first-child .recent-ligne { border-top: 0; padding-top: 0; }
+.app .recent-point { flex-shrink: 0; width: 8px; height: 8px; margin-top: 0.5rem; border-radius: 50%; }
+.app .recent-agent { background: var(--noir); }
+.app .recent-resp { background: var(--vert); }
+.app .recent-attente { background: #D99A1B; }
+.app .recent-texte { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.app .recent-texte strong { font-weight: 600; }
+.app .recent-texte small { display: block; color: var(--texte-doux); font-size: 0.8rem; }
+.app .recent-fleche { color: var(--texte-doux); transition: transform 0.15s ease; }
+.app .recent-ligne:hover .recent-texte strong { text-decoration: underline; }
+.app .recent-ligne:hover .recent-fleche { transform: translateX(3px); color: var(--vert); }
+
+@media (max-width: 991.98px) {
+  .app .activite-grille { grid-template-columns: 1fr; }
+}
+@media (max-width: 575.98px) {
+  .app .app-panneau { padding: 1.25rem; }
+  .app .graph-barres { height: 9rem; gap: 2px; }
+  .app .graph-axe { gap: 2px; }
+}
+
+/* ==========================================================================
+   Mon WhatsApp
+   ========================================================================== */
+.app .wa-lignes { margin-top: 2.5rem; border-bottom: 1px solid var(--trait); }
+.app .wa-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding: 1.25rem 0; border-top: 1px solid var(--trait); }
+.app .wa-libelle { flex: 0 0 11rem; color: var(--texte-doux); font-weight: 500; }
+.app .wa-corps { flex: 1 1 16rem; min-width: 0; }
+.app .wa-valeur { font-weight: 600; color: var(--texte); }
+.app .wa-desc { color: var(--texte-doux); }
+.app .wa-action { flex-shrink: 0; margin: 0; }
+.app .wa-actions { margin-top: 2rem; }
+.app .wa-note { margin: 0.75rem 0 0; color: var(--texte-doux); font-size: 0.9rem; }
+.app .wa-note a { color: var(--vert); font-weight: 600; }
+
+/* QR code : étapes à gauche, code à droite (au-dessus sur mobile) */
+.app .wa-qr-grille { display: grid; grid-template-columns: 1fr auto; gap: 3rem; align-items: start; margin-top: 2.5rem; }
+.app .wa-etapes { border-bottom: 1px solid var(--trait); }
+.app .wa-etape { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 0; border-top: 1px solid var(--trait); }
+.app .wa-qr-cadre { display: flex; align-items: center; justify-content: center; width: 280px; height: 280px; max-width: 100%; background: #fff; border: 1px solid var(--trait); border-radius: 12px; }
+.app .wa-qr-cadre img { max-width: 90%; height: auto; }
+.app .wa-qr-attente { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; color: var(--texte-doux); }
+.app .wa-qr-statut { margin-top: 1rem; }
+.app .wa-qr-aide { margin-top: 0.5rem; }
+
+/* Fenêtre de confirmation */
+.app .modal-content { border: 1px solid var(--trait); border-radius: 12px; box-shadow: 0 12px 32px rgba(15, 20, 25, 0.18); }
+.app .modal-body { padding: 1.75rem 1.75rem 1rem; }
+.app .modal-title { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; color: var(--texte); }
+.app .modal-footer { padding: 0 1.75rem 1.75rem; border-top: 0; gap: 0.5rem; }
+
+@media (max-width: 767.98px) {
+  .app .wa-libelle { flex-basis: 100%; }
+  .app .wa-qr-grille { grid-template-columns: 1fr; gap: 2rem; }
+  .app .wa-qr-grille > :last-child { order: -1; }
+  .app .wa-qr-cadre { margin: 0 auto; }
+  .app .wa-qr-statut, .app .wa-qr-aide { text-align: center; justify-content: center; }
+}
+
+/* ==========================================================================
+   Paramètres
+   ========================================================================== */
+.app .app-bandeau-ok { border-color: #A9D1BC; background: #EAF5EF; color: var(--texte); }
+.app .param-formulaire { max-width: 720px; margin-top: 2.5rem; }
+.app .param-champ { margin-bottom: 1.75rem; }
+.app .param-formulaire .form-label { margin-bottom: 0.5rem; font-weight: 600; color: var(--texte); }
+.app .param-formulaire .form-control { padding: 0.65rem 0.9rem; border-color: #C9D1CC; border-radius: 8px; color: var(--texte); }
+.app .param-formulaire .form-control:focus { border-color: var(--vert); box-shadow: 0 0 0 0.2rem rgba(31, 122, 80, 0.15); }
+.app .param-formulaire textarea.form-control { resize: vertical; }
+.app .param-formulaire .form-control::placeholder { color: #8C9892; }
+.app .param-aide { color: var(--texte-doux); font-size: 0.9rem; }
+.app .param-champ .param-aide { margin-top: 0.5rem; }
+.app .param-formulaire .text-danger { display: block; margin-top: 0.4rem; font-size: 0.9rem; }
+.app .param-pied { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--trait); }
+
+/* ==========================================================================
+   Conversations : liste à gauche, fil à droite (barre latérale étroite)
+   ========================================================================== */
+.app.app-compact .app-contenu-interne { max-width: none; padding: 0; }
+.app .conv-page { display: flex; height: calc(100dvh - 54px); overflow: hidden; }
+.app .conv-liste { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; background: #fff; }
+.app .conv-fil { flex: 1 1 auto; min-width: 0; flex-direction: column; background: var(--gris-fond); }
+.app .conv-vide { margin: auto; color: var(--texte-doux); }
+
+.app .conv-liste-haut { padding: 1.5rem 1.5rem 1rem; }
+.app .conv-liste-haut .app-titre { margin-bottom: 1rem; }
+.app .conv-recherche { padding: 0.6rem 0.9rem; border-color: #C9D1CC; border-radius: 8px; }
+.app .conv-recherche:focus { border-color: var(--vert); box-shadow: 0 0 0 0.2rem rgba(31, 122, 80, 0.15); }
+
+.app .conv-defile { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-top: 1px solid var(--trait); }
+.app .conv-ligne { display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1.5rem; border-bottom: 1px solid var(--trait); color: var(--texte); text-decoration: none; }
+.app .conv-ligne:hover, .app .conv-ligne.active { background: var(--gris-fond); }
+.app .conv-rond { flex: 0 0 44px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--gris-photo); font-size: 0.9rem; font-weight: 600; }
+.app .conv-corps { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; gap: 0.15rem; }
+.app .conv-ligne-haut, .app .conv-ligne-bas { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.app .conv-nom, .app .conv-apercu { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.app .conv-nom { font-weight: 500; }
+.app .conv-apercu { color: var(--texte-doux); }
+.app .conv-apercu.fw-bold { color: var(--texte); }
+.app .conv-date { flex-shrink: 0; color: var(--texte-doux); font-size: 0.85rem; }
+.app .conv-a-traiter { flex-shrink: 0; color: var(--vert); font-size: 0.85rem; font-weight: 600; }
+
+.app .conv-liste-vide { padding: 1.5rem; color: var(--texte-doux); }
+.app .conv-liste-vide a { font-weight: 600; }
+
+@media (min-width: 768px) {
+  .app .conv-page { height: 100dvh; }
+  .app .conv-liste { flex: 0 0 320px; border-right: 1px solid var(--trait); }
+}
+
+/* Fil de discussion */
+.app .conv-entete { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem 1rem; padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid var(--trait); }
+.app .conv-retour { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -0.75rem; color: var(--texte); }
+.app .conv-identite { flex: 1 1 8rem; min-width: 0; }
+.app .conv-entete-nom { font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.app .conv-entete-numero { color: var(--texte-doux); font-size: 0.9rem; }
+.app .conv-etat { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem 1rem; flex: 1 1 100%; }
+.app .conv-etat-texte { color: var(--texte-doux); font-size: 0.9rem; }
+.app .conv-etat-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.app .conv-etat-actions form { margin: 0; }
+
+.app .conv-messages { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240' fill='none' stroke='%237E9487' stroke-opacity='0.2' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(18 16) rotate(-12 12 12) scale(1.1)'%3E%3Cpath d='M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z'/%3E%3C/g%3E%3Cg transform='translate(112 30) rotate(8 12 12) scale(1.1)'%3E%3Cpath d='M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z'/%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M16 10a4 4 0 0 1-8 0'/%3E%3C/g%3E%3Cg transform='translate(186 12) rotate(14 12 12) scale(0.9)'%3E%3Cpath d='M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.8-7.8 1.1-1.1a5.5 5.5 0 0 0 0-7.7z'/%3E%3C/g%3E%3Cg transform='translate(60 92) rotate(10 12 12) scale(0.9)'%3E%3Cpath d='M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3-6.2 3.3 1.2-6.8-5-4.9 6.9-1z'/%3E%3C/g%3E%3Cg transform='translate(150 100) rotate(-8 12 12) scale(1.0)'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/g%3E%3Cg transform='translate(14 150) rotate(6 12 12) scale(1.0)'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M8 14s1.5 2 4 2 4-2 4-2'/%3E%3Cpath d='M9 9h.01M15 9h.01'/%3E%3C/g%3E%3Cg transform='translate(96 166) rotate(-14 12 12) scale(1.0)'%3E%3Cpath d='M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z'/%3E%3Ccircle cx='7' cy='7' r='1'/%3E%3C/g%3E%3Cg transform='translate(184 172) rotate(10 12 12) scale(0.95)'%3E%3Crect x='3' y='8' width='18' height='4'/%3E%3Cpath d='M12 8v13'/%3E%3Cpath d='M19 12v9H5v-9'/%3E%3Cpath d='M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5'/%3E%3C/g%3E%3C/svg%3E"); background-size: 240px 240px; display: flex; flex-direction: column; gap: 0.5rem; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 1rem 1.5rem 1.5rem; }
+.app .conv-jour { margin: 0.75rem 0 0.25rem; text-align: center; color: var(--texte-doux); font-size: 0.9rem; }
+.app .conv-msg { display: flex; flex-direction: column; max-width: 85%; }
+.app .conv-bulle { padding: 0.6rem 1rem; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.app .conv-meta { margin-top: 0.2rem; padding: 0 0.25rem; color: var(--texte-doux); font-size: 0.8rem; }
+.app .conv-msg-client { align-self: flex-start; align-items: flex-start; }
+.app .conv-msg-client .conv-bulle { background: #fff; border: 1px solid var(--trait); }
+.app .conv-msg-agent, .app .conv-msg-commercant { align-self: flex-end; align-items: flex-end; }
+.app .conv-msg-agent .conv-bulle { background: #DCEFE4; }
+.app .conv-msg-commercant .conv-bulle { background: var(--vert); color: #fff; }
+
+/* Médias reçus : vocal, image, sticker, pièce jointe non prise en charge */
+.app .conv-bulle-media { padding: 0.5rem 0.6rem; white-space: normal; }
+.app .conv-media-ligne { display: flex; align-items: center; gap: 0.6rem; }
+.app .conv-audio { width: 240px; max-width: 100%; height: 40px; }
+.app .conv-duree { flex-shrink: 0; color: var(--texte-doux); font-size: 0.85rem; }
+.app .conv-transcription { margin-top: 0.35rem; padding: 0 0.25rem; color: var(--texte-doux); font-size: 0.85rem; white-space: pre-wrap; }
+.app .conv-image { display: block; max-width: min(240px, 100%); height: auto; border-radius: 10px; }
+.app .conv-legende { margin-top: 0.4rem; padding: 0 0.25rem; white-space: pre-wrap; }
+.app .conv-sticker { display: block; width: 120px; max-width: 100%; height: auto; }
+.app .conv-indispo { padding: 0 0.25rem; color: var(--texte-doux); font-style: italic; }
+
+.app .conv-alerte { padding: 0.5rem 1.5rem; font-size: 0.9rem; border-top: 1px solid var(--trait); }
+.app .conv-alerte-ok { background: #EAF5EF; }
+.app .conv-alerte-erreur { background: #FCEBEB; color: #A12626; }
+
+.app .conv-saisie { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; padding: 1rem 1.5rem; background: #fff; border-top: 1px solid var(--trait); }
+.app .conv-saisie-texte { flex: 1 1 0; min-width: 0; max-height: 9rem; padding: 0.6rem 1rem; border: 1px solid #C9D1CC; border-radius: 22px; background: #fff; color: var(--texte); line-height: 1.5; resize: none; overflow-y: auto; }
+.app .conv-saisie-texte:focus { outline: 0; border-color: var(--vert); box-shadow: 0 0 0 0.2rem rgba(31, 122, 80, 0.15); }
+.app .conv-envoyer { flex: 0 0 44px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--vert); color: #fff; }
+.app .conv-envoyer:hover { background: var(--vert-fonce); }
+.app .conv-saisie-erreur { flex: 0 0 100%; color: #A12626; font-size: 0.9rem; }
+.app .conv-saisie-erreur:empty { display: none; }
+
+@media (min-width: 768px) {
+  .app .conv-etat { flex: 0 1 auto; }
+  .app .conv-msg { max-width: 70%; }
+}
+
+/* 16 px minimum sur téléphone : sinon iOS zoome la page quand on touche la zone de saisie. */
+@media (max-width: 575.98px) {
+  .app .conv-saisie-texte { font-size: 16px; }
+}
+
+/* ==========================================================================
+   Animations : légères, et désactivées si le système demande moins de mouvement
+   ========================================================================== */
+@keyframes app-apparition {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes app-menu-apparition {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes app-croissance {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes app-pulsation {
+  0% { box-shadow: 0 0 0 0 rgba(31, 122, 80, 0.45); }
+  70%, 100% { box-shadow: 0 0 0 7px rgba(31, 122, 80, 0); }
+}
+
+/* Contenu de la page : chaque bloc apparaît en douceur, l'un après l'autre */
+.app .app-contenu-interne > * { animation: app-apparition 0.4s ease-out backwards; }
+.app .app-contenu-interne > :nth-child(2) { animation-delay: 0.06s; }
+.app .app-contenu-interne > :nth-child(3) { animation-delay: 0.12s; }
+.app .app-contenu-interne > :nth-child(4) { animation-delay: 0.18s; }
+.app .app-contenu-interne > :nth-child(n+5) { animation-delay: 0.24s; }
+
+/* Liens de la barre, boutons, ronds : transitions courtes */
+.app .app-lien,
+.app .app-deconnexion,
+.app .app-initiales { transition: background-color 0.15s ease, color 0.15s ease; }
+.app .app-lien svg { transition: transform 0.15s ease; }
+.app .app-lien:hover svg { transform: scale(1.08); }
+
+.app .btn { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; }
+.app .btn:hover { transform: translateY(-1px); }
+.app .btn:active { transform: translateY(0) scale(0.98); }
+.app .btn-success:hover { box-shadow: 0 4px 12px rgba(31, 122, 80, 0.25); }
+.app .btn-outline-success:hover { box-shadow: 0 4px 12px rgba(15, 20, 25, 0.08); }
+.app .btn:disabled { transform: none; box-shadow: none; }
+
+/* Menu déroulant du mode compact */
+.app .dropdown-menu.show { animation: app-menu-apparition 0.15s ease-out; }
+
+/* Pastille « Agent actif » : le point pulse doucement */
+.app .app-statut-actif .app-statut-point { animation: app-pulsation 2.4s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Tableau de bord rechargé en temps réel : le conteneur n'ajoute pas de boîte (l'apparition en cascade reste la même),
+   et après le premier affichage les animations ne se rejouent plus à chaque mise à jour. */
+.app #accueilContenu { display: contents; }
+.app #accueilContenu > * { animation: app-apparition 0.4s ease-out backwards; }
+.app #accueilContenu > :nth-child(2) { animation-delay: 0.06s; }
+.app #accueilContenu > :nth-child(3) { animation-delay: 0.12s; }
+.app #accueilContenu > :nth-child(4) { animation-delay: 0.18s; }
+.app #accueilContenu > :nth-child(n+5) { animation-delay: 0.24s; }
+.app #accueilContenu.rafraichi > *,
+.app #accueilContenu.rafraichi .graph-barre { animation: none; }

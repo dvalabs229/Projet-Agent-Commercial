@@ -1,0 +1,31 @@
+@model ConnexionWhatsAppViewModel
+@{
+    ViewData["Title"] = "Mon WhatsApp";
+}
+
+@* Contenu rechargé sans recharger la page par whatsapp-live.js (HTML rendu par Razor : _ContenuWhatsapp). *@
+<div id="waContenu">
+    <partial name="_ContenuWhatsapp" model="Model" />
+</div>
+
+@* Confirmation de déconnexion : hors du contenu rechargé, le bouton valide le formulaire formDeconnexion. *@
+<div class="modal fade" id="modalDeconnexion" tabindex="-1" aria-labelledby="titreDeconnexion" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body">
+                <h2 class="modal-title" id="titreDeconnexion">Déconnecter votre numéro ?</h2>
+                <p class="wa-desc mb-0">L’agent cessera de répondre à vos clients. Vous pourrez reconnecter votre numéro à tout moment.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal">Annuler</button>
+                <button type="submit" form="formDeconnexion" class="btn btn-success">Déconnecter</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script src="~/js/temps-reel.js" asp-append-version="true"></script>
+    <script src="~/js/whatsapp-live.js" asp-append-version="true"></script>
+}

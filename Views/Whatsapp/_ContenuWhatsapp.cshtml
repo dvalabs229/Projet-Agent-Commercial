@@ -1,0 +1,149 @@
+@using Agent24.Services
+@model ConnexionWhatsAppViewModel
+@{
+    // Écran affiché : lu par whatsapp-live.js (le QR code se rafraîchit seul, les autres écrans non).
+    var ecran = Model.Erreur is not null ? "erreur" : Model.AfficherQr ? "qr" : !Model.Lie ? "depart" : "connecte";
+
+    // Phrase d'aide sous le titre, selon l'écran.
+    var aide = Model.Erreur is not null
+        ? "L’état de la connexion ne peut pas être vérifié pour le moment."
+        : !Model.Lie
+            ? (Model.AfficherQr
+                ? "Connectez votre numéro pour que l’agent réponde à vos clients. C’est la même manipulation que pour WhatsApp Web."
+                : "Aucun numéro n’est connecté. Tant que ce n’est pas fait, l’agent ne peut pas répondre à vos clients.")
+            : Model.EtatAgent switch
+            {
+                EtatAgent.EnPause => "Votre numéro est connecté. L’agent est en pause : c’est vous qui répondez.",
+                EtatAgent.QuotaAtteint => "Votre numéro est connecté, mais votre quota gratuit est atteint : l’agent ne répond plus.",
+                _ => "Votre numéro est connecté. L’agent répond à vos clients à votre place."
+            };
+}
+
+<div data-wa-ecran="@ecran">
+    <h1 class="app-titre">Mon WhatsApp</h1>
+    <p class="app-sous-titre">@aide</p>
+</div>
+
+@if (Model.Erreur is not null)
+{
+    @* D. Erreur wuzapi *@
+    <div class="app-bandeau" role="alert">@Model.Erreur</div>
+
+    <div class="wa-lignes">
+        <div class="wa-ligne">
+            <div class="wa-libelle">Statut</div>
+            <div class="wa-corps"><span class="app-statut wa-valeur"><span class="app-statut-point"></span>Indisponible</span></div>
+        </div>
+    </div>
+    <div class="wa-actions">
+        <a data-wa-lien asp-action="Index" asp-route-qr="@Context.Request.Query["qr"]" class="btn btn-outline-success">Réessayer</a>
+    </div>
+}
+else if (Model.AfficherQr)
+{
+    @* B. QR code *@
+    <div class="wa-qr-grille">
+        <div class="wa-qr-bloc">
+            <div class="wa-etapes">
+                <div class="wa-etape"><span class="accueil-rond">1</span><span>Ouvrez WhatsApp sur votre téléphone.</span></div>
+                <div class="wa-etape"><span class="accueil-rond">2</span><span>Allez dans « Appareils connectés », puis touchez « Connecter un appareil ».</span></div>
+                <div class="wa-etape"><span class="accueil-rond">3</span><span>Scannez le QR code affiché à côté.</span></div>
+            </div>
+            <p class="wa-note">Vous gardez votre numéro actuel, celui que vos clients connaissent déjà.</p>
+        </div>
+
+        <div class="wa-qr-bloc">
+            <div class="wa-qr-cadre">
+                @if (Model.Qr is not null)
+                {
+                    <img src="@Model.Qr" alt="QR code WhatsApp" width="256" height="256" />
+                }
+                else
+                {
+                    <div class="wa-qr-attente">
+                        <span class="spinner-border spinner-border-sm text-success" aria-hidden="true"></span>
+                        <span>Préparation du QR code…</span>
+                    </div>
+                }
+            </div>
+            <div class="app-statut wa-qr-statut"><span class="app-statut-point"></span>En attente du scan</div>
+            <p class="wa-note wa-qr-aide">Le QR code ne s’affiche plus ? <a data-wa-lien asp-action="Index" asp-route-qr="1">Actualiser</a></p>
+        </div>
+    </div>
+}
+else if (!Model.Lie)
+{
+    @* A. Avant connexion *@
+    <div class="wa-lignes">
+        <div class="wa-ligne">
+            <div class="wa-libelle">Numéro</div>
+            <div class="wa-corps"><span class="wa-valeur">Aucun numéro connecté</span></div>
+        </div>
+        <div class="wa-ligne">
+            <div class="wa-libelle">Statut</div>
+            <div class="wa-corps"><span class="app-statut wa-valeur"><span class="app-statut-point"></span>Non connecté</span></div>
+        </div>
+        <div class="wa-ligne">
+            <div class="wa-libelle">Agent</div>
+            <div class="wa-corps">
+                <div class="wa-valeur">Inactif</div>
+                <div class="wa-desc">Il répondra dès que votre numéro sera connecté.</div>
+            </div>
+        </div>
+    </div>
+    <div class="wa-actions">
+        <a data-wa-lien asp-action="Index" asp-route-qr="1" class="btn btn-success">Connecter mon WhatsApp</a>
+        <p class="wa-note">Cela prend moins d’une minute. Vous gardez votre numéro actuel et vous pouvez vous déconnecter à tout moment.</p>
+    </div>
+}
+else
+{
+    @* C. Connecté *@
+    <div class="wa-lignes">
+        <div class="wa-ligne">
+            <div class="wa-libelle">Numéro</div>
+            <div class="wa-corps"><span class="wa-valeur">@(Model.Numero == "" ? "Numéro connecté" : Model.Numero)</span></div>
+        </div>
+        <div class="wa-ligne">
+            <div class="wa-libelle">Statut</div>
+            <div class="wa-corps"><span class="app-statut app-statut-actif wa-valeur"><span class="app-statut-point"></span>Connecté</span></div>
+        </div>
+        <div class="wa-ligne">
+            <div class="wa-libelle">Agent</div>
+            @switch (Model.EtatAgent)
+            {
+                case EtatAgent.EnPause:
+                    <div class="wa-corps">
+                        <div class="wa-valeur">En pause</div>
+                        <div class="wa-desc">L’agent ne répond plus : vos clients reçoivent un message d’attente et vous répondez vous-même.</div>
+                    </div>
+                    <form asp-action="Reprendre" method="post" class="wa-action">
+                        <button type="submit" class="btn btn-success">Réactiver l’agent</button>
+                    </form>
+                    break;
+                case EtatAgent.QuotaAtteint:
+                    <div class="wa-corps">
+                        <div class="wa-valeur">Quota atteint</div>
+                        <div class="wa-desc">Votre quota gratuit est atteint. Les offres payantes arrivent bientôt.</div>
+                    </div>
+                    break;
+                default:
+                    <div class="wa-corps">
+                        <div class="wa-valeur">Actif</div>
+                        <div class="wa-desc">Mettez-le en pause pour répondre vous-même à tous vos clients.</div>
+                    </div>
+                    <form asp-action="Pause" method="post" class="wa-action">
+                        <button type="submit" class="btn btn-outline-success">Mettre en pause</button>
+                    </form>
+                    break;
+            }
+        </div>
+        <div class="wa-ligne">
+            <div class="wa-libelle">Déconnexion</div>
+            <div class="wa-corps"><div class="wa-desc">L’agent cesse de répondre. Vous pouvez reconnecter votre numéro à tout moment.</div></div>
+            <form asp-action="Deconnecter" method="post" id="formDeconnexion" class="wa-action">
+                <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#modalDeconnexion">Déconnecter mon numéro</button>
+            </form>
+        </div>
+    </div>
+}

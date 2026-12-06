@@ -1,0 +1,226 @@
+@using System.Globalization
+@using Agent24.Services
+@model TableauDeBordViewModel
+@* Contenu du tableau de bord : rechargé sans recharger la page par accueil-live.js. *@
+@{
+    var restantes = Model.EtapesRestantes;
+
+    // Pastille de statut : classe de couleur et libellé.
+    var (classeStatut, libelleStatut) = Model.EtatAgent switch
+    {
+        EtatAgent.Actif => ("actif", "Agent actif"),
+        EtatAgent.EnPause => ("attention", "Agent en pause"),
+        EtatAgent.QuotaAtteint => ("attention", "Quota atteint"),
+        _ => ("inactif", "Agent inactif")
+    };
+
+    // Phrase d'aide sous le titre.
+    var aide = restantes > 0
+        ? $"Il vous reste {restantes} {(restantes > 1 ? "étapes" : "étape")} pour que votre agent réponde à vos clients."
+        : Model.EtatAgent switch
+        {
+            EtatAgent.EnPause => "Votre agent est en pause : vos clients reçoivent un message d’attente et c’est vous qui répondez.",
+            EtatAgent.QuotaAtteint => "Votre quota gratuit est atteint : l’agent ne répond plus à vos clients.",
+            _ => "Votre agent répond à vos clients à votre place."
+        };
+
+    var courriel = Configuration["Contact:Email"];
+}
+
+<div class="app-entete">
+    <div>
+        <h1 class="app-titre">Bienvenue, @Model.NomCommerce.</h1>
+        <p class="app-sous-titre">@aide</p>
+    </div>
+    <span class="app-statut app-statut-@classeStatut"><span class="app-statut-point"></span>@libelleStatut</span>
+</div>
+
+@if (restantes > 0)
+{
+    <section class="app-section">
+        <h2 class="app-titre-section">Pour démarrer</h2>
+        <div class="accueil-etapes">
+            @* 1. Compte : toujours fait *@
+            <div class="accueil-etape">
+                <span class="accueil-rond fait"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <div class="accueil-etape-texte">
+                    <div class="accueil-etape-titre">Créer votre compte</div>
+                    <div class="accueil-etape-desc">Compte créé.</div>
+                </div>
+            </div>
+
+            @* 2. WhatsApp *@
+            <div class="accueil-etape">
+                @if (Model.WhatsappLie)
+                {
+                    <span class="accueil-rond fait"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                    <div class="accueil-etape-texte">
+                        <div class="accueil-etape-titre">Connecter votre WhatsApp</div>
+                        <div class="accueil-etape-desc">Votre numéro est connecté.</div>
+                    </div>
+                }
+                else
+                {
+                    <span class="accueil-rond">2</span>
+                    <div class="accueil-etape-texte">
+                        <div class="accueil-etape-titre">Connecter votre WhatsApp</div>
+                        <div class="accueil-etape-desc">Scannez un QR code depuis votre téléphone. Vous gardez votre numéro actuel.</div>
+                        @if (Model.Whatsapp == EtatWhatsApp.Indisponible)
+                        {
+                            <div class="accueil-etape-note">Statut WhatsApp momentanément indisponible.</div>
+                        }
+                    </div>
+                    <a class="btn btn-success accueil-etape-action" asp-controller="Whatsapp" asp-action="Index">Connecter WhatsApp</a>
+                }
+            </div>
+
+            @* 3. Agent *@
+            <div class="accueil-etape">
+                @if (Model.AgentConfigure)
+                {
+                    <span class="accueil-rond fait"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                    <div class="accueil-etape-texte">
+                        <div class="accueil-etape-titre">Configurer votre agent</div>
+                        <div class="accueil-etape-desc">Votre agent connaît votre commerce.</div>
+                    </div>
+                    <a class="btn btn-outline-success accueil-etape-action" asp-controller="Commerce" asp-action="Index">Modifier</a>
+                }
+                else
+                {
+                    <span class="accueil-rond">3</span>
+                    <div class="accueil-etape-texte">
+                        <div class="accueil-etape-titre">Configurer votre agent</div>
+                        <div class="accueil-etape-desc">Produits, tarifs, horaires et ton. L’agent répond uniquement à partir de ces informations.</div>
+                    </div>
+                    <a class="btn btn-outline-success accueil-etape-action" asp-controller="Commerce" asp-action="Index">Configurer l’agent</a>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.EtatAgent == EtatAgent.QuotaAtteint)
+{
+    <div class="app-bandeau" role="status">
+        Votre quota gratuit est atteint : l’agent ne répond plus à vos clients. Les offres payantes arrivent bientôt.
+        <a asp-controller="Vitrine" asp-action="EnConstruction">Voir les offres</a>
+    </div>
+}
+
+<section class="app-section">
+    <h2 class="app-titre-section">Aujourd’hui</h2>
+    <div class="accueil-chiffres">
+        <div class="accueil-chiffre">
+            <div class="accueil-chiffre-valeur">@Model.MessagesRecusAujourdhui</div>
+            <div class="accueil-chiffre-libelle">Messages reçus</div>
+        </div>
+        <div class="accueil-chiffre">
+            <div class="accueil-chiffre-valeur">@Model.ReponsesAgentAujourdhui</div>
+            <div class="accueil-chiffre-libelle">Réponses de l’agent</div>
+        </div>
+        <div class="accueil-chiffre">
+            <div class="accueil-chiffre-valeur">@Model.PourcentageQuota %</div>
+            <div class="accueil-chiffre-libelle">Quotas</div>
+        </div>
+    </div>
+    @if (restantes > 0)
+    {
+        <p class="accueil-aide">Ces chiffres s’affichent dès que votre agent est actif.</p>
+    }
+</section>
+
+@* Activité : graphique des 24 dernières heures et derniers messages envoyés *@
+@if (restantes == 0 || Model.AActivite24h || Model.Activites.Count > 0)
+{
+    <div class="activite-grille">
+        <section class="app-panneau" aria-labelledby="titreGraphique">
+            <div class="activite-entete">
+                <h2 class="app-titre-panneau" id="titreGraphique">Activité des dernières 24 h</h2>
+                <div class="graph-legende">
+                    <span><i class="graph-point graph-agent"></i>Agent</span>
+                    <span><i class="graph-point graph-resp"></i>Vous</span>
+                </div>
+            </div>
+
+            @if (!Model.AActivite24h)
+            {
+                <p class="activite-vide">Aucun message envoyé sur les dernières 24 heures.</p>
+            }
+            else
+            {
+                <div class="graph-barres" role="img" aria-label="Messages envoyés par heure sur les dernières 24 heures">
+                    @for (var i = 0; i < Model.Barres.Count; i++)
+                    {
+                        var b = Model.Barres[i];
+                        var hauteur = (100.0 * b.Total / Model.MaxBarre).ToString("0.#", CultureInfo.InvariantCulture);
+                        var cote = i < 4 ? "gauche" : i > 19 ? "droite" : "";
+                        <div class="graph-col @cote @(b.Actuelle ? "actuelle" : "")" tabindex="0">
+                            <div class="graph-barre @(b.Total == 0 ? "vide" : "")" style="--i:@i;@(b.Total > 0 ? $"height:{hauteur}%" : "")">
+                                @if (b.Responsable > 0) { <div class="graph-resp" style="flex:@b.Responsable 1 0"></div> }
+                                @if (b.Agent > 0) { <div class="graph-agent" style="flex:@b.Agent 1 0"></div> }
+                                <div class="graph-info">
+                                    <strong>@b.Jour · @b.Plage</strong>
+                                    <span>@b.Total @(b.Total > 1 ? "messages envoyés" : "message envoyé")</span>
+                                    <span class="graph-info-detail">
+                                        <span><i class="graph-point graph-agent"></i>Agent @b.Agent</span>
+                                        <span><i class="graph-point graph-resp"></i>Vous @b.Responsable</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="graph-axe" aria-hidden="true">
+                    @foreach (var b in Model.Barres)
+                    {
+                        <span class="@(b.Actuelle ? "actuelle" : "")">@if (b.Etiquette is not null) { <em>@b.Etiquette</em> }</span>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="app-panneau" aria-labelledby="titreRecente">
+            <div class="activite-entete">
+                <h2 class="app-titre-panneau" id="titreRecente">Activité récente</h2>
+                <a class="activite-voir" asp-controller="Conversations" asp-action="Index">Tout voir ›</a>
+            </div>
+
+            @if (Model.Activites.Count == 0)
+            {
+                <p class="activite-vide">Aucune activité pour le moment.</p>
+            }
+            else
+            {
+                <ul class="recent-liste">
+                    @foreach (var a in Model.Activites)
+                    {
+                        var classe = a.Type switch { TypeActivite.Responsable => "resp", TypeActivite.Attente => "attente", _ => "agent" };
+                        <li>
+                            <a class="recent-ligne" asp-controller="Conversations" asp-action="Detail" asp-route-id="@a.ConversationId">
+                                <i class="recent-point recent-@classe"></i>
+                                <span class="recent-texte">
+                                    @switch (a.Type)
+                                    {
+                                        case TypeActivite.Responsable:
+                                            <text>Vous avez répondu à <strong>@a.Client</strong></text>
+                                            break;
+                                        case TypeActivite.Attente:
+                                            <text><strong>@a.Client</strong> attend votre réponse</text>
+                                            break;
+                                        default:
+                                            <text>L’agent a répondu à <strong>@a.Client</strong></text>
+                                            break;
+                                    }
+                                    <small>@a.Heure</small>
+                                </span>
+                                <span class="recent-fleche" aria-hidden="true">›</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+}
+
+<p class="accueil-aide-bas">Besoin d’aide ? Écrivez-nous à <a href="mailto:@(courriel)">@courriel</a>.</p>

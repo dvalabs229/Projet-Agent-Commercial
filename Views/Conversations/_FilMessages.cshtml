@@ -1,0 +1,110 @@
+@using System.Text.RegularExpressions
+@model List<MessageConversationViewModel>
+@* Séparateurs de jour et bulles (texte, vocal, image, sticker). Réutilisé tel quel à l'étape 9. *@
+@{
+    string? jourPrecedent = null;
+}
+@if (Model.Count == 0)
+{
+    <p class="conv-vide">Aucun message dans cette conversation.</p>
+}
+@foreach (var m in Model)
+{
+    if (m.Jour != jourPrecedent)
+    {
+        <div class="conv-jour">@m.Jour</div>
+        jourPrecedent = m.Jour;
+    }
+    var heure = Heure.Locale(m.DateMessage).ToString("HH:mm");
+    var prefixe = m.Auteur switch { AuteurMessage.Agent => "Agent · ", AuteurMessage.Commercant => "Vous · ", _ => "" };
+    // Un message du client qui n'est pas du texte : vocal, image, sticker ou pièce jointe non prise en charge.
+    var media = m.Auteur == AuteurMessage.Client && m.TypeContenu != TypeContenu.Texte;
+    var urlMedia = Url.Action("Media", "Conversations", new { id = m.Id });
+
+    // Un message de l'agent envoyé en plusieurs bulles (séparées par une ligne vide) : une bulle par partie,
+    // la légende seulement sous la dernière.
+    if (!media && m.Auteur == AuteurMessage.Agent)
+    {
+        var parties = Regex.Split(m.Texte.Trim(), @"(?:\r?\n[ \t]*){2,}").Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
+        if (parties.Count > 1)
+        {
+            for (var i = 0; i < parties.Count; i++)
+            {
+                <div class="conv-msg conv-msg-agent">
+                    <div class="conv-bulle">@parties[i]</div>
+                    @if (i == parties.Count - 1)
+                    {
+                        <div class="conv-meta">@(prefixe + heure)</div>
+                    }
+                </div>
+            }
+            continue;
+        }
+    }
+    <div class="conv-msg @("conv-msg-" + m.Auteur.ToString().ToLowerInvariant())">
+        @if (!media)
+        {
+            <div class="conv-bulle">@m.Texte</div>
+        }
+        else if (m.TypeContenu == TypeContenu.Vocal)
+        {
+            <div class="conv-bulle conv-bulle-media">
+                @if (m.AMedia)
+                {
+                    <div class="conv-media-ligne">
+                        <audio class="conv-audio" controls preload="none" src="@urlMedia"></audio>
+                        @if (m.DureeSecondes is not null)
+                        {
+                            <span class="conv-duree">@TimeSpan.FromSeconds(m.DureeSecondes.Value).ToString(@"m\:ss")</span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <span class="conv-indispo">Fichier indisponible</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(m.Texte))
+                {
+                    <div class="conv-transcription">Transcription : @m.Texte</div>
+                }
+                else if (m.Traite)
+                {
+                    <div class="conv-transcription">Transcription indisponible</div>
+                }
+            </div>
+        }
+        else if (m.TypeContenu == TypeContenu.Image)
+        {
+            <div class="conv-bulle conv-bulle-media">
+                @if (m.AMedia)
+                {
+                    <a href="@urlMedia" target="_blank" rel="noopener"><img class="conv-image" src="@urlMedia" alt="Image reçue" /></a>
+                }
+                else
+                {
+                    <span class="conv-indispo">Fichier indisponible</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(m.Texte))
+                {
+                    <div class="conv-legende">@m.Texte</div>
+                }
+            </div>
+        }
+        else if (m.TypeContenu == TypeContenu.Sticker)
+        {
+            if (m.AMedia)
+            {
+                <img class="conv-sticker" src="@urlMedia" alt="Sticker reçu" />
+            }
+            else
+            {
+                <div class="conv-bulle conv-bulle-media"><span class="conv-indispo">Fichier indisponible</span></div>
+            }
+        }
+        else
+        {
+            <div class="conv-bulle conv-bulle-media"><span class="conv-indispo">Pièce jointe non prise en charge</span></div>
+        }
+        <div class="conv-meta">@(prefixe + heure)</div>
+    </div>
+}

@@ -1,0 +1,58 @@
+@model InscriptionViewModel
+@{
+    ViewData["Title"] = "Inscription";
+    ViewData["Description"] = "Créez votre compte 24Agent gratuitement et connectez votre WhatsApp.";
+    Layout = "_LayoutAuth";
+}
+
+<div class="auth-fond">
+    <div class="auth-colonne">
+        <div class="text-center mb-4">
+            <a asp-controller="Vitrine" asp-action="Accueil" class="text-decoration-none"><partial name="_Logo" /></a>
+        </div>
+        <h1 class="text-center">Créer un compte</h1>
+
+        <form asp-action="Inscription" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="NomCommerce" class="d-block">Nom de votre Boutique</label>
+                <input asp-for="NomCommerce" class="champ" placeholder="Boutique Aïcha" autocomplete="organization" />
+                <span asp-validation-for="NomCommerce" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="d-block"></label>
+                <input asp-for="Email" class="champ" placeholder="vous@exemple.com" autocomplete="username" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MotDePasse" class="d-block"></label>
+                <div class="champ-mdp">
+                    <input asp-for="MotDePasse" class="champ" placeholder="8 caractères minimum" autocomplete="new-password" />
+                    <partial name="_BoutonMdp" model="@("MotDePasse")" />
+                </div>
+                <span asp-validation-for="MotDePasse" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="ConfirmationMotDePasse" class="d-block">Confirmer le mot de passe</label>
+                <div class="champ-mdp">
+                    <input asp-for="ConfirmationMotDePasse" class="champ" placeholder="Retapez votre mot de passe" autocomplete="new-password" />
+                    <partial name="_BoutonMdp" model="@("ConfirmationMotDePasse")" />
+                </div>
+                <span asp-validation-for="ConfirmationMotDePasse" class="text-danger"></span>
+            </div>
+
+            <button type="submit" data-chargement="Création du compte…" class="btn btn-success btn-auth w-100">Créer mon compte</button>
+        </form>
+
+        <p class="auth-note small mt-4">En créant un compte, vous acceptez les <a class="text-success" asp-controller="Vitrine" asp-action="Conditions">conditions d’utilisation</a> et la <a class="text-success" asp-controller="Vitrine" asp-action="Confidentialite">politique de confidentialité</a>.</p>
+        <p class="auth-note mb-0">Vous avez déjà un compte ? <a class="auth-lien" asp-action="Connexion">Connectez-vous</a></p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

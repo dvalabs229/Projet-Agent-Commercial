@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "En construction";
+    ViewData["Description"] = "Cette page de 24Agent est en construction. Revenez bientôt.";
+    Layout = "_LayoutPublic";
+}
+<div class="page-message">
+    <div class="container">
+        <p class="page-message-libelle">BIENTÔT</p>
+        <h1>Cette page est en construction.</h1>
+        <p class="page-message-texte">Nous y travaillons. Revenez bientôt, ou écrivez-nous si vous avez une question.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a class="btn-vert btn-grand" asp-controller="Vitrine" asp-action="Accueil">Retour à l’accueil</a>
+            <a class="btn-contour btn-grand" href="mailto:@(Configuration["Contact:Email"])">Nous contacter</a>
+        </div>
+    </div>
+</div>

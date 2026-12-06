@@ -1,0 +1,31 @@
+{
+  "name": "Agent24",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "hostRequirements": { "cpus": 2 },
+  "features": {
+    "ghcr.io/devcontainers/features/dotnet:2": { "version": "10.0" },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "secrets": {
+    "WUZAPI_ADMIN_TOKEN": {
+      "description": "Jeton admin de wuzapi (choisis une longue chaîne aléatoire)."
+    },
+    "TRANSCRIPTION_API_KEY": {
+      "description": "Clé d'API du service de transcription des vocaux (Groq, ou OpenAI)."
+    }
+  },
+  "forwardPorts": [5119, 8080],
+  "portsAttributes": {
+    "5119": { "label": "Agent24" },
+    "8080": { "label": "wuzapi" }
+  },
+  "remoteEnv": {
+    "PATH": "${containerEnv:PATH}:/home/vscode/.dotnet/tools"
+  },
+  "postCreateCommand": "dotnet tool install --global dotnet-ef || true",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-dotnettools.csdevkit"]
+    }
+  }
+}

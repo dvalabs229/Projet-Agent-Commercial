@@ -1,0 +1,41 @@
+@model ConfigurationCommerceViewModel
+@{
+    ViewData["Title"] = "Paramètres";
+}
+
+<div>
+    <h1 class="app-titre">Paramètres</h1>
+    <p class="app-sous-titre">L’agent répond uniquement à partir de ces informations. S’il ne sait pas, il prévient le client que vous reviendrez vers lui.</p>
+</div>
+
+@if (TempData["Confirmation"] is string confirmation)
+{
+    <div class="app-bandeau app-bandeau-ok" role="status">@confirmation</div>
+}
+
+<form asp-action="Index" method="post" class="param-formulaire">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="param-champ">
+        <label asp-for="Nom" class="form-label"></label>
+        <input asp-for="Nom" class="form-control" />
+        <span asp-validation-for="Nom" class="text-danger"></span>
+    </div>
+
+    <div class="param-champ">
+        <label asp-for="FicheCommerce" class="form-label"></label>
+        <textarea asp-for="FicheCommerce" class="form-control" rows="14"
+                  placeholder="Exemple : Nous sommes une épicerie de quartier. Nous vendons du riz parfumé (25 kg à 18 000 F), de l’huile végétale (5 L à 6 500 F)… Nous sommes ouverts tous les jours de 8 h à 19 h. Nous livrons à Cotonou."></textarea>
+        <div class="param-aide">Rédigez comme pour répondre à un client. Aucun format n’est imposé.</div>
+        <span asp-validation-for="FicheCommerce" class="text-danger"></span>
+    </div>
+
+    <div class="param-pied">
+        <button type="submit" class="btn btn-success px-4">Enregistrer</button>
+        <span class="param-aide">L’agent utilise ces informations dès l’enregistrement.</span>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

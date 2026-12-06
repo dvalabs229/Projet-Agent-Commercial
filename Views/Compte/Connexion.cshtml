@@ -1,0 +1,53 @@
+@model ConnexionViewModel
+@{
+    ViewData["Title"] = "Connexion";
+    ViewData["Description"] = "Connectez-vous à votre espace 24Agent.";
+    Layout = "_LayoutAuth";
+}
+
+<div class="row g-0 min-vh-100">
+    <div class="col-md-6 d-flex align-items-center justify-content-center px-3 py-5 fond-gris">
+        <div class="auth-colonne">
+            <div class="text-center mb-4">
+                <a asp-controller="Vitrine" asp-action="Accueil" class="text-decoration-none"><partial name="_Logo" /></a>
+            </div>
+            <h1 class="text-center">Connexion</h1>
+            <form asp-action="Connexion" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="d-block"></label>
+                    <input asp-for="Email" class="champ" placeholder="vous@exemple.com" autocomplete="username" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-baseline">
+                        <label asp-for="MotDePasse"></label>
+                        <a class="auth-lien fw-normal small" asp-controller="Vitrine" asp-action="EnConstruction">Mot de passe oublié ?</a>
+                    </div>
+                    <div class="champ-mdp">
+                        <input asp-for="MotDePasse" class="champ" placeholder="Votre mot de passe" autocomplete="current-password" />
+                        <partial name="_BoutonMdp" model="@("MotDePasse")" />
+                    </div>
+                    <span asp-validation-for="MotDePasse" class="text-danger"></span>
+                </div>
+
+                <button type="submit" data-chargement="Connexion en cours…" class="btn btn-success btn-auth w-100">Se connecter</button>
+            </form>
+
+            <p class="auth-note mt-4 mb-0">Pas encore de compte ? <a class="auth-lien" asp-action="Inscription">Créez-le gratuitement</a></p>
+        </div>
+    </div>
+    <div class="col-md-6 d-none d-md-block">
+        <div class="photo-cadre sans-coins">
+            <span class="photo-legende">Photo : une commerçante répond à ses clients depuis son téléphone</span>
+            <img loading="lazy" src="~/img/vitrine/connexion.jpg" alt="Une commerçante répond à ses clients depuis son téléphone" onerror="this.style.display='none'" />
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

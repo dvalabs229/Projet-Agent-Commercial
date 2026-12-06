@@ -1,0 +1,22 @@
+@model ConversationsPageViewModel
+@{
+    ViewData["Title"] = "Conversations";
+    ViewData["MenuCompact"] = true;
+}
+
+<div class="conv-page" data-conversation-ouverte="">
+    <aside class="conv-liste">
+        <partial name="_ListeConversations" model="Model.Conversations" />
+    </aside>
+
+    @* Panneau de droite : sur mobile, seule la liste est affichée. L'étape 8 y place le fil de discussion. *@
+    <section class="conv-fil d-none d-md-flex">
+        <p class="conv-vide">Choisissez une conversation pour la lire.</p>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script src="~/js/temps-reel.js" asp-append-version="true"></script>
+    <script src="~/js/conversations-live.js" asp-append-version="true"></script>
+}

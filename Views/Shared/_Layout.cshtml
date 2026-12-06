@@ -1,0 +1,100 @@
+@inject Agent24.Services.ICommerceCourant CommerceCourant
+@{
+    // Layout des pages connectées. ViewData["MenuCompact"] = true : barre étroite (page Conversations).
+    var compact = ViewData["MenuCompact"] is true;
+
+    // Page active : on compare le contrôleur de la requête à celui de chaque lien du menu.
+    var controleur = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+
+    // Nom lu en base (pas dans une claim) : un changement dans Paramètres se voit tout de suite.
+    var nomCommerce = (await CommerceCourant.ObtenirCommerceAsync()).Nom;
+    var email = User.Identity?.Name ?? "";
+
+    // Contrôleur, libellé, icône (SVG au trait fin, couleur du texte).
+    var liens = new[]
+    {
+        ("Home", "Accueil", "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9v11h5v-6h4v6h5V9\"/>"),
+        ("Conversations", "Conversations", "<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z\"/>"),
+        ("Whatsapp", "Mon WhatsApp", "<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2\"/><path d=\"M11 18h2\"/>"),
+        ("Commerce", "Paramètres", "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z\"/>")
+    };
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <partial name="_Head" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body class="app@(compact ? " app-compact" : "")">
+    @* Barre supérieure (mobile) : bouton du tiroir et logo *@
+    <header class="app-haut d-md-none">
+        <button type="button" class="app-burger" data-bs-toggle="offcanvas" data-bs-target="#menuApp"
+                aria-controls="menuApp" aria-label="Ouvrir le menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <a asp-controller="Home" asp-action="Index" class="text-decoration-none"><partial name="_Logo" /></a>
+    </header>
+
+    <div class="app-barre">
+        <nav class="offcanvas-md offcanvas-start app-tiroir" tabindex="-1" id="menuApp" aria-label="Menu principal">
+            <div class="offcanvas-header d-md-none">
+                <span class="sur-fonce"><partial name="_Logo" /></span>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#menuApp" aria-label="Fermer le menu"></button>
+            </div>
+            <div class="offcanvas-body app-barre-corps">
+                <a asp-controller="Home" asp-action="Index" class="app-logo sur-fonce"><partial name="_Logo" /></a>
+
+                <ul class="app-nav">
+                    @foreach (var (cible, libelle, icone) in liens)
+                    {
+                        var actif = string.Equals(controleur, cible, StringComparison.OrdinalIgnoreCase);
+                        <li>
+                            <a class="app-lien @(actif ? "actif" : "")" aria-current="@(actif ? "page" : null)"
+                               asp-controller="@cible" asp-action="Index"
+                               title="@(compact ? libelle : null)" aria-label="@(compact ? libelle : null)">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@Html.Raw(icone)</svg>
+                                <span class="app-lien-texte">@libelle</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+
+                @* Bas de la barre : commerce, e-mail, déconnexion (dans le tiroir mobile, toujours en version complète) *@
+                <div class="app-bas @(compact ? "d-md-none" : "")">
+                    <div class="app-commerce">@nomCommerce</div>
+                    <div class="app-email">@email</div>
+                    <form asp-controller="Compte" asp-action="Deconnexion" method="post">
+                        <button type="submit" class="app-deconnexion">Se déconnecter</button>
+                    </form>
+                </div>
+
+                @if (compact)
+                {
+                    <div class="app-bas dropup d-none d-md-block">
+                        <button type="button" class="app-initiales" data-bs-toggle="dropdown" aria-expanded="false"
+                                title="@nomCommerce" aria-label="Menu du compte">@Agent24.Services.Texte.Initiales(nomCommerce)</button>
+                        <div class="dropdown-menu app-menu-compte">
+                            <div class="app-commerce">@nomCommerce</div>
+                            <div class="app-email">@email</div>
+                            <form asp-controller="Compte" asp-action="Deconnexion" method="post">
+                                <button type="submit" class="app-deconnexion">Se déconnecter</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        </nav>
+    </div>
+
+    <main role="main" class="app-contenu">
+        <div class="app-contenu-interne">
+            @RenderBody()
+        </div>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

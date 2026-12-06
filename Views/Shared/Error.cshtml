@@ -1,0 +1,21 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Erreur";
+    ViewData["Description"] = "Une erreur est survenue sur 24Agent. Réessayez dans un instant.";
+    Layout = "_LayoutPublic";
+}
+<div class="page-message">
+    <div class="container">
+        <p class="page-message-libelle">ERREUR</p>
+        <h1>Une erreur est survenue.</h1>
+        <p class="page-message-texte">Quelque chose s’est mal passé de notre côté. Réessayez dans un instant, ou écrivez-nous si le problème continue.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a class="btn-vert btn-grand" asp-controller="Vitrine" asp-action="Accueil">Retour à l’accueil</a>
+            <a class="btn-contour btn-grand" href="mailto:@(Configuration["Contact:Email"])">Nous contacter</a>
+        </div>
+        @if (Model.ShowRequestId)
+        {
+            <p class="small text-muted mt-4 mb-0">Référence : <code>@Model.RequestId</code></p>
+        }
+    </div>
+</div>

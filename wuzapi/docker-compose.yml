@@ -1,0 +1,23 @@
+# Développement local uniquement. En production, wuzapi tourne dans le conteneur de l'application.
+# wuzapi : passerelle WhatsApp (non officielle).
+# Lancer depuis la racine du projet :
+#   docker compose -f wuzapi/docker-compose.yml up -d
+services:
+  wuzapi:
+    image: asternic/wuzapi:latest
+    container_name: wuzapi
+    ports:
+      - "8080:8080"
+    environment:
+      - WUZAPI_ADMIN_TOKEN=${WUZAPI_ADMIN_TOKEN}
+      # Clé HMAC globale : wuzapi signe ses webhooks (en-tête x-hmac-signature).
+      # Même valeur que celle lue par l'application (secret Codespaces, 32 caractères minimum).
+      - WUZAPI_GLOBAL_HMAC_KEY=${WUZAPI_HMAC_KEY:?Définir la variable WUZAPI_HMAC_KEY (32 caractères minimum)}
+      - TZ=UTC
+    volumes:
+      - ./dbdata:/app/dbdata
+    # Permet à wuzapi d'appeler l'application (webhook) :
+    # http://host.docker.internal:5119/...
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

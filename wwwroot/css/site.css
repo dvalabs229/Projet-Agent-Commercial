@@ -1,0 +1,87 @@
+/* ==========================================================================
+   24Agent : habillage. Une seule couleur principale (vert sobre), définie ici.
+   On la branche sur les variables Bootstrap : btn-success, badge bg-success,
+   alertes et liens la reprennent sans changer le HTML des vues.
+   ========================================================================== */
+:root {
+  --couleur-principale: #1f7a4f;
+  --couleur-principale-rgb: 31, 122, 79;
+  --couleur-principale-fonce: #17603e;
+  --couleur-principale-pale: #e6f4ec;
+
+  --bs-success: var(--couleur-principale);
+  --bs-success-rgb: var(--couleur-principale-rgb);
+  --bs-success-text-emphasis: var(--couleur-principale-fonce);
+  --bs-success-bg-subtle: var(--couleur-principale-pale);
+  --bs-success-border-subtle: #b9dcc9;
+  --bs-link-color-rgb: var(--couleur-principale-rgb);
+  --bs-link-hover-color-rgb: 23, 96, 62;
+}
+
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  background-color: #f4f6f5;
+}
+
+/* ----- Boutons : btn-success = bouton principal ----- */
+.btn-success {
+  --bs-btn-bg: var(--couleur-principale);
+  --bs-btn-border-color: var(--couleur-principale);
+  --bs-btn-hover-bg: var(--couleur-principale-fonce);
+  --bs-btn-hover-border-color: var(--couleur-principale-fonce);
+  --bs-btn-active-bg: var(--couleur-principale-fonce);
+  --bs-btn-active-border-color: var(--couleur-principale-fonce);
+  --bs-btn-disabled-bg: var(--couleur-principale);
+  --bs-btn-disabled-border-color: var(--couleur-principale);
+  --bs-btn-focus-shadow-rgb: var(--couleur-principale-rgb);
+}
+
+.btn-outline-success {
+  --bs-btn-color: var(--couleur-principale);
+  --bs-btn-border-color: var(--couleur-principale);
+  --bs-btn-hover-bg: var(--couleur-principale);
+  --bs-btn-hover-border-color: var(--couleur-principale);
+  --bs-btn-active-bg: var(--couleur-principale);
+  --bs-btn-active-border-color: var(--couleur-principale);
+  --bs-btn-disabled-color: var(--couleur-principale);
+  --bs-btn-disabled-border-color: var(--couleur-principale);
+  --bs-btn-focus-shadow-rgb: var(--couleur-principale-rgb);
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(var(--couleur-principale-rgb), 0.55);
+}
+
+.form-control:focus {
+  border-color: var(--couleur-principale);
+}
+
+/* Le résumé de validation vide (ModelOnly) ne doit pas laisser un cadre vide. */
+.validation-summary-valid {
+  display: none;
+}
+
+/* ----- Mobile (téléphone) : cibles tactiles confortables ----- */
+@media (max-width: 575.98px) {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+  }
+
+  /* 16 px minimum : sinon iOS zoome la page quand on touche un champ. */
+  .form-control, .form-select {
+    min-height: 2.75rem;
+    font-size: 16px;
+  }
+}

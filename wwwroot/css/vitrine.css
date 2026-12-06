@@ -1,0 +1,316 @@
+/* ==========================================================================
+   24Agent : pages publiques (vitrine). Tout est écrit sous .vitrine
+   pour ne pas toucher au tableau de bord.
+   ========================================================================== */
+/* Variables partagées avec l'espace connecté (app.css) */
+:root {
+  --vert: #1F7A50;
+  --vert-fonce: #17603E;
+  --noir: #0F1419;
+  --gris-fond: #F3F5F4;
+  --gris-photo: #DFE6E1;
+  --texte: #1B2420;
+  --texte-doux: #5B6660;
+  --hero: #2B3A33;
+}
+
+.vitrine {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--texte);
+  background: #fff;
+}
+
+.vitrine h1, .vitrine h2, .vitrine h3, .vitrine h4 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--texte);
+}
+
+.vitrine a { color: var(--vert); }
+
+/* Contenu centré, environ 1100px */
+.vitrine .container { max-width: 1100px; }
+
+/* ----- Sections ----- */
+.vitrine .section { padding: 5rem 0; }
+.vitrine .section-grise { background: var(--gris-fond); }
+
+/* ----- Boutons ----- */
+.vitrine .btn-vert,
+.vitrine .btn-contour {
+  display: inline-block;
+  padding: 0.7rem 1.5rem;
+  border: 1px solid var(--vert);
+  border-radius: 8px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  line-height: 1.3;
+}
+.vitrine .btn-vert { background: var(--vert); color: #fff; }
+.vitrine .btn-vert:hover { background: var(--vert-fonce); border-color: var(--vert-fonce); color: #fff; }
+.vitrine .btn-contour { background: #fff; color: var(--vert); }
+.vitrine .btn-contour:hover { background: var(--gris-fond); color: var(--vert-fonce); }
+.vitrine .btn-petit { padding: 0.5rem 1rem; font-size: 0.9rem; }
+.vitrine .btn-grand { padding: 0.85rem 1.75rem; font-size: 1.05rem; }
+
+/* ----- Logo ----- */
+.vitrine .logo, .app .logo { display: inline-flex; align-items: center; gap: 0.5rem; }
+.vitrine .logo-texte, .app .logo-texte { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; color: var(--texte); }
+.vitrine .logo-24, .app .logo-24 { color: var(--vert); }
+.vitrine .sur-fonce, .app .sur-fonce { --logo-centre: #F7F1E6; }
+.vitrine .sur-fonce .logo-texte, .app .sur-fonce .logo-texte { color: #F7F1E6; }
+
+/* ----- En-tête ----- */
+.vitrine .vitrine-entete { background: #fff; border-bottom: 1px solid #E3E8E5; }
+.vitrine .vitrine-entete .navbar { padding: 0.75rem 0; }
+.vitrine .vitrine-entete .nav-link {
+  color: var(--texte);
+  font-size: 0.95rem;
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+}
+.vitrine .vitrine-entete .nav-link:hover { color: var(--vert); }
+.vitrine .vitrine-entete .nav-link.actif { color: var(--vert); border-bottom-color: var(--vert); }
+
+/* ----- Pied de page ----- */
+.vitrine .vitrine-pied { background: var(--noir); color: #C9D1CC; padding: 3.5rem 0 2rem; }
+.vitrine .pied-grille { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 2rem; }
+.vitrine .pied-phrase { margin: 1rem 0 1.5rem; max-width: 20rem; line-height: 1.6; }
+.vitrine .pied-contact { margin: 0 0 0.75rem; color: #fff; font-size: 0.95rem; }
+.vitrine .pied-titre { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; color: #8C9892; margin-bottom: 1.25rem; }
+.vitrine .pied-liens { list-style: none; padding: 0; margin: 0; }
+.vitrine .pied-liens li { margin-bottom: 0.9rem; }
+.vitrine .pied-liens a { color: #fff; text-decoration: none; font-size: 0.95rem; }
+.vitrine .pied-liens a:hover { text-decoration: underline; }
+.vitrine .pied-bas { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #26302B; font-size: 0.85rem; color: #8C9892; }
+
+@media (max-width: 767.98px) {
+  .vitrine .pied-grille { grid-template-columns: 1fr 1fr; }
+  .vitrine .pied-grille > div:first-child { grid-column: 1 / -1; }
+}
+
+/* ----- Cadre photo : cadre gris + légende, la photo (img) le recouvre dès qu'elle existe ----- */
+.vitrine .photo-cadre {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 4 / 3;
+  background: var(--gris-photo);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.vitrine .photo-legende { padding: 1rem 1.25rem; font-size: 0.8rem; color: var(--texte-doux); }
+.vitrine .photo-cadre img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ----- Bloc de message centré (en construction, 404) ----- */
+.vitrine .page-message {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gris-fond);
+  padding: 5rem 0;
+  text-align: center;
+}
+.vitrine .page-message h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.15; margin: 0 auto 1.25rem; max-width: 40rem; }
+.vitrine .page-message-libelle { color: var(--vert); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em; margin-bottom: 1rem; }
+.vitrine .page-message-texte { color: var(--texte); font-size: 1.15rem; line-height: 1.6; max-width: 40rem; margin: 0 auto 2.25rem; }
+
+/* ----- Champs de formulaire (étape 3) ----- */
+.vitrine .champ {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 0.9rem;
+  border: 1px solid #CBD5CF;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--texte);
+}
+.vitrine .champ:focus {
+  outline: none;
+  border-color: var(--vert);
+  box-shadow: 0 0 0 3px rgba(31, 122, 80, 0.15);
+}
+
+/* ==========================================================================
+   Accueil (étape 2)
+   ========================================================================== */
+.vitrine .btn-contour-clair { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.7); }
+.vitrine .btn-contour-clair:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+/* ----- Hero : fond --hero, carrousel de photos, voile uni, contenu ----- */
+.vitrine .hero { position: relative; background: var(--hero); color: #fff; overflow: hidden; }
+.vitrine .hero .carousel,
+.vitrine .hero .carousel-inner,
+.vitrine .hero .carousel-item { height: 100%; }
+/* z-index : le carrousel (dont la diapositive active a z-index 1 chez Bootstrap) reste derrière le voile et le texte */
+.vitrine .hero .carousel { position: absolute; inset: 0; z-index: 0; }
+.vitrine .hero .carousel-item img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vitrine .hero-voile { position: absolute; inset: 0; z-index: 1; background: rgba(43, 58, 51, 0.78); }
+.vitrine .hero-contenu { position: relative; z-index: 2; padding: 4.5rem 0 5rem; }
+.vitrine .hero h1 { color: #fff; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; max-width: 38rem; margin-bottom: 1.25rem; }
+.vitrine .hero p { font-size: 1.15rem; line-height: 1.6; max-width: 38rem; margin-bottom: 2rem; }
+
+/* ----- Titres de section ----- */
+.vitrine .section-titre { text-align: center; font-size: clamp(1.75rem, 4vw, 2.25rem); margin-bottom: 0.75rem; }
+.vitrine .section-sous-titre { text-align: center; color: var(--texte-doux); margin-bottom: 3.5rem; }
+
+/* ----- Étapes ----- */
+.vitrine .etape { margin-bottom: 4rem; }
+.vitrine .etape:last-child { margin-bottom: 0; }
+.vitrine .etape-libelle { color: var(--vert); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+.vitrine .etape h3 { font-size: 1.75rem; margin-bottom: 1rem; }
+.vitrine .etape p { line-height: 1.7; margin: 0; }
+
+/* ----- FAQ : accordéon Bootstrap (ouverture animée), habillé aux couleurs de la vitrine ----- */
+.vitrine .faq {
+  max-width: 680px;
+  margin: 0 auto;
+  --bs-accordion-bg: transparent;
+  --bs-accordion-border-color: #DCE3DF;
+  --bs-accordion-btn-padding-x: 0.25rem;
+  --bs-accordion-btn-padding-y: 1rem;
+  --bs-accordion-btn-color: var(--texte);
+  --bs-accordion-active-color: var(--vert);
+  --bs-accordion-active-bg: transparent;
+  --bs-accordion-btn-focus-box-shadow: none;
+  --bs-accordion-btn-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%231B2420'><path fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/></svg>");
+  --bs-accordion-btn-active-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%231F7A50'><path fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/></svg>");
+}
+.vitrine .faq .accordion-item { background: transparent; border-width: 1px 0 0; border-radius: 0; }
+.vitrine .faq .accordion-item:last-child { border-bottom-width: 1px; }
+.vitrine .faq .accordion-header { margin: 0; font-size: inherit; letter-spacing: 0; }
+.vitrine .faq .accordion-button { font-size: 0.95rem; font-weight: 600; border-radius: 0; box-shadow: none; }
+.vitrine .faq .accordion-body { color: var(--texte-doux); font-size: 0.9rem; line-height: 1.7; padding: 0 0.25rem 1.25rem; }
+
+.vitrine .faq-final { text-align: center; margin-top: 3rem; }
+.vitrine .faq-final p { font-weight: 600; margin-bottom: 1rem; }
+
+/* ==========================================================================
+   Connexion et Inscription (étape 3)
+   ========================================================================== */
+.vitrine .photo-cadre.sans-coins { border-radius: 0; aspect-ratio: auto; height: 100%; min-height: 100vh; }
+
+.vitrine .auth-colonne { width: 100%; max-width: 400px; margin: 0 auto; }
+.vitrine .auth-fond { min-height: 100vh; background: var(--gris-fond); padding: 3rem 1rem; }
+.vitrine .fond-gris { background: var(--gris-fond); }
+.vitrine .auth-fond .auth-colonne { max-width: 460px; }
+
+.vitrine .auth-colonne h1 { font-size: 2rem; margin-bottom: 2rem; }
+.vitrine .auth-colonne label { font-weight: 600; margin-bottom: 0.5rem; }
+.vitrine .auth-colonne .text-danger { display: block; font-size: 0.85rem; margin-top: 0.35rem; }
+.vitrine .btn-auth { height: 48px; font-weight: 600; border-radius: 8px; }
+.vitrine .auth-lien { color: var(--vert); font-weight: 600; text-decoration: none; }
+.vitrine .auth-lien:hover { text-decoration: underline; }
+.vitrine .auth-note { color: var(--texte-doux); text-align: center; }
+
+/* Champ mot de passe avec bouton œil à l'intérieur */
+.vitrine .champ-mdp { position: relative; }
+.vitrine .champ-mdp .champ { padding-right: 3.25rem; }
+.vitrine .btn-afficher {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texte-doux);
+}
+.vitrine .btn-afficher:hover { color: var(--vert); }
+.vitrine .btn-afficher .icone-oeil-barre,
+.vitrine .btn-afficher[aria-pressed="true"] .icone-oeil { display: none; }
+.vitrine .btn-afficher[aria-pressed="true"] .icone-oeil-barre { display: block; }
+
+/* ==========================================================================
+   Pages légales (étape 6)
+   ========================================================================== */
+.vitrine .texte-legal { max-width: 720px; margin: 0 auto; line-height: 1.7; }
+.vitrine .texte-legal h1 { font-size: clamp(1.75rem, 4vw, 2.25rem); margin-bottom: 1.5rem; }
+.vitrine .texte-legal h2 { font-size: 1.25rem; margin: 2rem 0 0.75rem; }
+.vitrine .texte-legal ul { padding-left: 1.25rem; }
+.vitrine .texte-legal .maj { margin-top: 2.5rem; color: var(--texte-doux); font-size: 0.9rem; }
+.vitrine .a-completer { background: #FFE98A; color: var(--texte); font-weight: 600; padding: 0 0.3rem; border-radius: 4px; }
+
+/* ==========================================================================
+   Finition (étape 7) : focus clavier, mobile
+   ========================================================================== */
+/* Focus clavier bien visible sur les liens, boutons et questions de la FAQ */
+.vitrine a:focus-visible,
+.vitrine button:focus-visible,
+.vitrine .accordion-button:focus-visible {
+  outline: 3px solid rgba(31, 122, 80, 0.55);
+  outline-offset: 2px;
+}
+.vitrine .hero a:focus-visible,
+.vitrine .vitrine-pied a:focus-visible,
+.vitrine .bande-verte a:focus-visible { outline-color: #fff; }
+
+.vitrine .pied-contact { overflow-wrap: anywhere; }
+
+/* Mobile : zones tactiles d'au moins 44px */
+@media (max-width: 767.98px) {
+  .vitrine .btn-petit { min-height: 44px; display: inline-flex; align-items: center; }
+  .vitrine .vitrine-entete .nav-link { padding: 0.65rem 0; }
+  .vitrine .pied-liens a { display: inline-block; padding: 0.25rem 0; }
+  .vitrine .faq .accordion-button { min-height: 44px; }
+}
+
+/* ==========================================================================
+   Animations (douces, désactivées si le visiteur préfère moins de mouvement)
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* Défilement fluide vers les ancres (« Voir comment ça marche ») */
+  html:has(body.vitrine) { scroll-behavior: smooth; }
+  .vitrine #comment-ca-marche { scroll-margin-top: 1rem; }
+
+  @keyframes monter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+  /* Entrée du hero, des pages de compte et des messages centrés */
+  .vitrine .hero-contenu > * { animation: monter 0.7s ease both; }
+  .vitrine .hero-contenu > :nth-child(2) { animation-delay: 0.1s; }
+  .vitrine .hero-contenu > :nth-child(3) { animation-delay: 0.2s; }
+  .vitrine .auth-colonne,
+  .vitrine .page-message .container { animation: monter 0.6s ease both; }
+
+  /* Apparition au défilement : site.js ajoute .reveler puis .visible */
+  .vitrine .reveler { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .vitrine .reveler.visible { opacity: 1; transform: none; }
+  .vitrine .row > .reveler:nth-child(2) { transition-delay: 0.12s; }
+  .vitrine .row > .reveler:nth-child(3) { transition-delay: 0.24s; }
+
+  /* Boutons et liens : transitions douces */
+  .vitrine .btn-vert, .vitrine .btn-contour, .vitrine .btn-blanc, .vitrine .btn-auth {
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .vitrine .btn-vert:hover, .vitrine .btn-contour:hover, .vitrine .btn-blanc:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(15, 20, 25, 0.12);
+  }
+  .vitrine .vitrine-entete .nav-link, .vitrine .pied-liens a, .vitrine .btn-afficher { transition: color 0.2s, border-color 0.2s; }
+}
+
+/* ==========================================================================
+   Retour visuel des boutons (clic, envoi en cours)
+   ========================================================================== */
+.vitrine .btn-auth:disabled { opacity: 0.85; cursor: progress; }
+.vitrine .btn-auth .spinner-border { vertical-align: -0.125em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vitrine .btn-auth:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 20, 25, 0.12); }
+  /* Appui : le bouton s'enfonce légèrement */
+  .vitrine .btn-vert:active, .vitrine .btn-contour:active, .vitrine .btn-blanc:active,
+  .vitrine .btn-auth:active:not(:disabled) { transform: scale(0.97); box-shadow: none; }
+}
