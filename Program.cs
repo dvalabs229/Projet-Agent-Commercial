@@ -3,6 +3,8 @@ using Agent24.Hubs;
 using Agent24.Models;
 using Agent24.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
@@ -69,6 +71,22 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(o =>
     })
     .AddEntityFrameworkStores<AppDbContext>()
     .AddErrorDescriber<DescripteurErreursIdentity>(); // messages d'erreur Identity en français
+
+// Clés de Data Protection en base (table app.DataProtectionKeys) : le disque de Render est éphémère, des clés rangées sur disque
+// seraient perdues à chaque redémarrage et déconnecteraient tout le monde (cookies de connexion et jetons anti-falsification).
+builder.Services.AddDataProtection()
+    .SetApplicationName("Agent24")
+    .PersistKeysToDbContext<AppDbContext>();
+
+// Render place l'application derrière son proxy : on lit l'adresse du client (X-Forwarded-For) et le protocole d'origine
+// (X-Forwarded-Proto : « https »). L'adresse du proxy varie, donc les listes de proxys connus sont vidées. Cela reste sûr tant que
+// l'application n'est joignable que par le proxy de Render (le port du conteneur n'est pas exposé ailleurs).
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownIPNetworks.Clear();
+    o.KnownProxies.Clear();
+});
 
 builder.Services.ConfigureApplicationCookie(o =>
 {
@@ -213,12 +231,26 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+// Tout premier middleware : les suivants (HSTS, cookies, jetons anti-falsification) voient le vrai protocole (https) et la vraie adresse.
+app.UseForwardedHeaders();
+
+// Pas de UseHttpsRedirection : Render redirige déjà HTTP vers HTTPS à son entrée, et cette redirection casserait l'appel interne
+// http://127.0.0.1 du webhook de wuzapi (même conteneur).
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
-    app.UseHttpsRedirection();
 }
+
+// En-têtes de sécurité sur toutes les réponses. Pas de Content-Security-Policy pour l'instant (SignalR et scripts inline existants).
+app.Use(async (contexte, suivant) =>
+{
+    var enTetes = contexte.Response.Headers;
+    enTetes["X-Content-Type-Options"] = "nosniff";
+    enTetes["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    enTetes["X-Frame-Options"] = "DENY";
+    await suivant();
+});
 
 // Pages d'erreur propres (404, etc.) : la page est rendue par /Vitrine/Erreur, le code HTTP reste le vrai.
 app.UseStatusCodePagesWithReExecute("/Vitrine/Erreur", "?code={0}");
@@ -234,6 +266,27 @@ app.MapHub<ConversationsHub>("/hubs/conversations");
 
 // Vérification rapide que l'application tourne.
 app.MapGet("/health", () => Results.Ok(new { statut = "ok" }));
+
+// Santé de la base : test de connexion, 5 secondes au plus. Anonyme (UptimeRobot l'interroge pour garder Render et Supabase actifs).
+// Aucun détail technique dans la réponse ni dans le journal. Le 503 porte un corps JSON : sans corps, UseStatusCodePagesWithReExecute
+// le remplacerait par la page HTML d'erreur du site.
+app.MapGet("/health/db", async Task<IResult> (AppDbContext db, CancellationToken ct) =>
+{
+    try
+    {
+        using var delai = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        delai.CancelAfter(TimeSpan.FromSeconds(5));
+
+        if (await db.Database.CanConnectAsync(delai.Token))
+            return Results.Ok(new { statut = "ok", @base = "ok" });
+    }
+    catch
+    {
+        // volontairement muet : ni exception ni chaîne de connexion dans la réponse ou le journal
+    }
+
+    return Results.Json(new { statut = "erreur", @base = "indisponible" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+});
 
 // La racine du site (/) affiche la vitrine. Les autres adresses gardent la route par défaut (l'id, quand il y en a un,
 // doit être un Guid : sinon la route ne correspond pas et la réponse est une 404, jamais une erreur 500) :
