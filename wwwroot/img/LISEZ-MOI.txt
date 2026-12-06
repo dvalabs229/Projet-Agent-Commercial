@@ -1,0 +1,16 @@
+24Agent - jeu de favicons
+
+Où les mettre :
+  - favicon.ico                  -> wwwroot/favicon.ico   (remplace l'icône par défaut d'ASP.NET)
+  - tous les autres fichiers     -> wwwroot/img/
+
+Dans Views/Shared/_Head.cshtml, remplacez les deux lignes <link rel="icon" ...> par :
+
+<link rel="icon" href="~/favicon.ico" sizes="48x48" />
+<link rel="icon" type="image/svg+xml" href="~/img/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="~/img/favicon-32x32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="~/img/favicon-16x16.png" />
+<link rel="apple-touch-icon" href="~/img/apple-touch-icon.png" />
+<meta name="theme-color" content="#0F1419" />
+
+Après le déploiement, forcez le rechargement (Ctrl+F5) : les navigateurs gardent les favicons très longtemps en cache.
