@@ -1,6 +1,6 @@
 # 24Agent (Agent24) : image unique pour Render gratuit, qui contient l'application ET wuzapi (passerelle WhatsApp).
 # wuzapi est compilé ici (étape 2) depuis ses sources, à une version épinglée. Son démarrage à côté de l'application
-# (127.0.0.1:8080, jamais exposé) sera réglé par le script de démarrage de l'étape 8C : pour l'instant l'image ne lance que l'application.
+# (127.0.0.1:8080, jamais exposé) est assuré par le script docker/entrypoint.sh (ENTRYPOINT de l'image finale).
 
 # ---------- Étape 1 : compilation de l'application ----------
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
@@ -67,6 +67,11 @@ COPY --from=build /app/publish .
 COPY --from=wuzapi-build /out/wuzapi /opt/wuzapi/wuzapi
 COPY --from=wuzapi-build /src/static /opt/wuzapi/static
 
+# Script de démarrage des deux processus (wuzapi puis l'application). Les fins de ligne sont forcées en LF (au cas où Git les aurait
+# converties en CRLF sous Windows : le script ne démarrerait plus) et le script est rendu exécutable ; il appartient à root.
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod 755 /usr/local/bin/entrypoint.sh
+
 # Production, ramasse-miettes « poste de travail » (le mode serveur consomme trop de mémoire pour 512 Mo).
 # DOTNET_GCHeapHardLimit est une valeur HEXADÉCIMALE : C000000 = 192 Mo de tas géré au maximum. Render gratuit offre 512 Mo pour
 # l'application ET wuzapi réunis : le tas est plafonné à 192 Mo (le .NET s'ajoute ~60 à 80 Mo de mémoire native), ce qui laisse environ
@@ -87,7 +92,7 @@ EXPOSE 10000
 # Utilisateur non root fourni par l'image (UID dans la variable APP_UID). Le port 10000 n'exige aucun privilège.
 USER $APP_UID
 
-# ASPNETCORE_URLS est construit au démarrage à partir de PORT (Render le définit ; 10000 par défaut). « exec » : dotnet devient
-# le processus principal et reçoit directement l'arrêt (SIGTERM). Ce CMD lance l'application seule : il sera remplacé par le script
-# de démarrage de l'étape 8C, qui lancera aussi /opt/wuzapi/wuzapi.
-CMD ["sh", "-c", "export ASPNETCORE_URLS=http://0.0.0.0:${PORT:-10000}; exec dotnet Agent24.dll"]
+# Point d'entrée : docker/entrypoint.sh lance wuzapi (127.0.0.1:8080), attend qu'il réponde, puis lance l'application sur $PORT
+# (Render le définit ; 10000 par défaut) et construit ASPNETCORE_URLS, Wuzapi__BaseUrl et Wuzapi__WebhookUrl. Forme « exec » : le script
+# est le processus principal (PID 1) et reçoit directement l'arrêt (SIGTERM) pour arrêter proprement les deux programmes.
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

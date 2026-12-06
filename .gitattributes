@@ -1,0 +1,3 @@
+# Fins de ligne : le script de démarrage du conteneur doit rester en LF (un CRLF le rend inexécutable sous Linux).
+*.sh text eol=lf
+docker/entrypoint.sh text eol=lf

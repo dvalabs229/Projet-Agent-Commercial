@@ -34,6 +34,27 @@
     "Medias__Bucket": {
       "description": "Nom du bucket privé des médias (« medias » par défaut si cette variable est absente)."
     },
+    "DB_HOST": {
+      "description": "wuzapi (conteneur de test) : hôte PostgreSQL de Supabase (de préférence le pooler en mode session, compatible IPv4)."
+    },
+    "DB_PORT": {
+      "description": "wuzapi (conteneur de test) : port PostgreSQL (5432)."
+    },
+    "DB_USER": {
+      "description": "wuzapi (conteneur de test) : utilisateur PostgreSQL de Supabase."
+    },
+    "DB_PASSWORD": {
+      "description": "wuzapi (conteneur de test) : mot de passe PostgreSQL de Supabase."
+    },
+    "DB_NAME": {
+      "description": "wuzapi (conteneur de test) : nom de la base PostgreSQL (postgres par défaut chez Supabase)."
+    },
+    "DB_SSLMODE": {
+      "description": "wuzapi (conteneur de test) : mode SSL de la connexion PostgreSQL (require chez Supabase)."
+    },
+    "WUZAPI_GLOBAL_ENCRYPTION_KEY": {
+      "description": "wuzapi (conteneur de test) : clé de chiffrement de wuzapi (chaîne aléatoire de 32 caractères, par exemple openssl rand -hex 16)."
+    },
     "ConnectionStrings__Defaut": {
       "description": "Chaîne de connexion PostgreSQL de Supabase, au format Npgsql (Host=...;Port=...;Database=...;Username=...;Password=...;SSL Mode=Require)."
     }
