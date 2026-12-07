@@ -74,6 +74,11 @@ COPY --from=build /app/publish .
 COPY --from=wuzapi-build /out/wuzapi /opt/wuzapi/wuzapi
 COPY --from=wuzapi-build /src/static /opt/wuzapi/static
 
+# Dossier de travail des médias de wuzapi : pour télécharger une image, un sticker ou un vocal, wuzapi crée /opt/wuzapi/files/user_<id>
+# (sans lui : erreur 500 « could not create user directory »). Seul ce sous-dossier appartient à l'utilisateur d'exécution ; /opt/wuzapi
+# reste à root. Le contenu est éphémère (disque de Render) : l'application stocke le fichier dans Supabase Storage puis n'en a plus besoin.
+RUN mkdir -p /opt/wuzapi/files && chown -R $APP_UID:$APP_UID /opt/wuzapi/files && chmod 750 /opt/wuzapi/files
+
 # Script de démarrage des deux processus (wuzapi puis l'application). Les fins de ligne sont forcées en LF (au cas où Git les aurait
 # converties en CRLF sous Windows : le script ne démarrerait plus) et le script est rendu exécutable ; il appartient à root.
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
